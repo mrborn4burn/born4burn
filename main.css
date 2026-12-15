@@ -227,3 +227,25 @@ html.opening{overflow:hidden}
  .media[data-proof="1"]:after{transform:translateX(103%)}
  .media[data-proof="2"]:after{transform:translateX(206%)}
 }
+
+/* Two landscape clips share the height of two portrait films. */
+.filmSet{grid-area:1/1/3/-1;display:grid;grid-template-columns:minmax(0,1.32fr) repeat(2,minmax(0,1fr));gap:clamp(28px,3vw,50px) clamp(16px,2.6vw,48px)}
+.filmSet[hidden]{display:none}
+.filmSet .ident{grid-area:1/1/2/2}
+.filmSet .short{grid-area:2/1/3/2}
+.filmSet .tall{grid-area:1/2/3/3}
+.filmSet .shift{grid-area:1/3/3/4}
+.filmSet .shift .media,.filmSet .tall .media{width:100%;aspect-ratio:auto;flex:1}
+.filmSet .shift .media{background:#f1efe7}
+.filmSet .shift .media :is(img,video){object-fit:contain;transform:none}
+@media(max-width:760px){
+ .filmSet{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 14px}
+ .filmSet .ident{grid-area:1/1/2/3}
+ .filmSet .short{grid-area:2/1/3/3}
+ .filmSet .tall{grid-area:3/1/4/2}
+ .filmSet .shift{grid-area:3/2/4/3}
+ .filmSet .shift .media,.filmSet .tall .media{aspect-ratio:9/16;flex:none}
+ .filmSet :is(.tall,.shift) h3{font-size:clamp(1rem,3.6vw,1.4rem)}
+ .filmSet :is(.tall,.shift) p{font-size:.93rem}
+ .filmSet .tall .mini{bottom:8px;left:8px;font-size:.75rem;padding:8px}
+}
