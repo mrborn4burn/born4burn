@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Пока дом на бумаге · Две статьи для блога · born4burn</title>
+<meta name="description" content="Как проверить планировку прихожей и столовой на вещах, которые уже есть дома. Два демонстрационных текста для блога о загородном доме.">
+<meta name="theme-color" content="#f8f6ef">
+<meta property="og:title" content="Пока дом на бумаге">
+<meta property="og:description" content="Кто остался на крыльце? И сколько места займёт стул, когда за стол сядут гости? Две статьи о загородном доме.">
+<meta property="og:image" content="https://mrborn4burn.github.io/born4burn/media/hall.webp">
+<link rel="icon" href="mark.svg">
+<style>
+@font-face{font-family:Manrope;src:url(media/manrope-latin.woff2);font-weight:200 800;font-display:swap}
+@font-face{font-family:Manrope;src:url(media/manrope-cyrillic.woff2);font-weight:200 800;font-display:swap;unicode-range:U+0400-052F}
+*{box-sizing:border-box}
+html{--bg:#f8f6ef;--ink:#20241e;--accent:#973421;--side:clamp(22px,4.6vw,92px);--bar:74px;background:var(--bg);color:var(--ink);font:520 16px/1.48 Manrope,Arial,sans-serif}
+body,figure,h1,h2,h3,p{margin:0}
+a{color:inherit;text-underline-offset:.21em;text-decoration-thickness:1px}
+a:hover{color:var(--accent)}
+:focus-visible{outline:2px dashed currentColor;outline-offset:4px}
+header{height:var(--bar);padding:0 var(--side);position:sticky;top:0;z-index:3;background:var(--bg);display:flex;align-items:center;justify-content:space-between;gap:20px;border-bottom:1px solid #24261d35}
+header img{width:126px;display:block}
+h1{font:italic 23px/1.12 Georgia,serif;letter-spacing:-.03em}
+nav{display:flex;gap:22px}
+header a{display:flex;align-items:center;min-height:44px;text-decoration:none;font-size:.94rem}
+html:has(#hall:target) [href="#hall"],html:has(#dinner:target) nav [href="#dinner"]{text-decoration:underline}
+article{max-width:1750px;margin:0 auto;padding:0 var(--side);display:grid;grid-template-columns:minmax(0,.98fr) minmax(0,1.02fr);column-gap:clamp(40px,6vw,140px);position:relative;scroll-margin-top:var(--bar)}
+article+article{border-top:1px solid #24261d55}
+figure{position:sticky;top:var(--bar);height:calc(100svh - var(--bar));padding:clamp(20px,4vh,67px) 0;align-self:start;display:flex;flex-direction:column;justify-content:center}
+figure img{width:100%;height:auto;aspect-ratio:4/5;max-height:100%;display:block;object-fit:cover;min-height:0}
+.copy{max-width:660px;padding:clamp(42px,5.5vw,110px) 0 clamp(72px,7vw,130px)}
+#dinner figure{grid-area:1/2}
+#dinner .copy{grid-area:1/1;justify-self:end}
+.meta{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:.92rem;line-height:1.35;color:var(--accent);font-weight:720}
+h2{font:400 clamp(3.6rem,6.2vw,7rem)/.97 Georgia,'Times New Roman',serif;letter-spacing:-.055em;margin:clamp(24px,3vw,60px) 0 .42em;text-wrap:balance}
+h2 em{color:var(--accent);letter-spacing:-.04em}
+.copy p{font-size:clamp(1.06rem,1.31vw,1.3rem);line-height:1.62;margin-top:1.05em;text-wrap:pretty}
+.copy p.lead{font:400 clamp(1.43rem,2vw,2.12rem)/1.26 Georgia,'Times New Roman',serif;letter-spacing:-.016em;margin:0 0 1.15em}
+h3{margin-top:1.7em;font:690 clamp(1.35rem,1.9vw,2.1rem)/1.18 Manrope,Arial,sans-serif;letter-spacing:-.04em;text-wrap:balance}
+.copy h3+p{margin-top:.57em}
+.next{display:inline-block;padding:12px 0;margin-top:1.8rem;font-weight:720;color:var(--accent)}
+form{border-block:1px solid #24261d55;padding:1.35rem 0;margin:1.85rem 0}
+form label{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 12px}
+form label span{display:flex;align-items:center;gap:.38rem;white-space:nowrap}
+input{width:4.5em;padding:.44em .25em;font:inherit;font-variant-numeric:tabular-nums;text-align:center;background:transparent;border:1px solid #686b63;border-radius:0;color:inherit}
+output{font-size:clamp(1.16rem,1.5vw,1.6rem);font-weight:720;color:var(--accent);display:block;padding-top:8px;line-height:1.25}
+footer{display:flex;align-items:center;justify-content:space-between;gap:2rem;padding:36px var(--side);border-top:1px solid #24261d55}
+footer p{max-width:550px;font-size:.91rem;color:#53564e}
+footer a{font-weight:720}
+@media(max-width:880px){
+ html{--bar:62px}
+ header img{width:104px}
+ h1{display:none}
+ article{display:flex;flex-direction:column;max-width:700px}
+ figure{position:static;height:auto;width:100%;padding:0;margin:24px 0 0}
+ figure img{aspect-ratio:1.3;height:auto;object-position:center 69%}
+ .copy{padding:26px 0 50px}
+ h2{font-size:clamp(3rem,10.9vw,4.8rem);margin:23px 0 20px}
+ footer{align-items:flex-start;flex-direction:column;gap:18px}
+ nav{gap:14px}
+ header a{font-size:.91rem}
+}
+@media(max-width:370px){html{--side:16px}header img{width:88px}header{gap:8px}nav{gap:12px}.meta{font-size:.875rem}.copy p{font-size:1rem}h2{font-size:2.8rem}}
+@media(prefers-reduced-motion:no-preference) and (min-width:881px){
+ @supports (animation-timeline:view()){
+   @keyframes page-in{from{opacity:.35;transform:translateY(14px)}to{opacity:1;transform:none}}
+   .copy h3{animation:page-in linear both;animation-timeline:view();animation-range:entry 0% entry 100%}
+ }
+}
+</style>
+</head>
+<body>
+<header>
+<a href="index.html#window" aria-label="К портфолио born4burn"><img src="wordmark.svg" alt="born4burn"></a>
+<h1>Пока дом на бумаге</h1>
+<nav aria-label="Две статьи"><a href="#hall">Прихожая</a><a href="#dinner">Столовая</a></nav>
+</header>
+<main>
+<article id="hall">
+<figure><img src="media/hall.webp" width="1122" height="1402" alt="У скамьи в прихожей стоят мокрые ботинки и жёлтые сапожки. Одна варежка лежит на коврике."></figure>
+<div class="copy">
+<div class="meta"><span>Загородный дом</span><span>Статья 1 из 2</span></div>
+<h2>Кто остался <em>на крыльце?</em></h2>
+<p class="lead">Папа держит дверь. Дочка села на скамейку и стягивает мокрый сапог. Мама стоит на улице с двумя пакетами. Зайти ей пока некуда.</p>
+<p>На плане у семьи хорошая прихожая. Есть шкаф, место для скамьи и даже маленькое окно. А в субботу после прогулки кто-то снова мёрзнет на крыльце. Проверить, случится ли это в вашем доме, можно ещё до того, как вы утвердите проект.</p>
+<h3>Захватите на примерку сапоги</h3>
+<p>Найдите на чертеже внутренние размеры прихожей. В самой просторной комнате квартиры обозначьте её стены малярной лентой. Границу шкафа выложите коробками. На место скамьи поставьте пару табуреток. Теперь положите на пол самый обычный придверный коврик.</p>
+<p>Если дверь открывается внутрь, отметьте на полу, где пройдёт её край. Удобно взять шнур длиной с дверное полотно. Один конец держите у петель, вторым прочертите дугу. В эту зону пока ничего не ставьте.</p>
+<h3>Вернитесь домой все вместе</h3>
+<p>Повторите свой обычный приход с улицы. Поставьте пакеты, помогите ребёнку расстегнуть куртку, потянитесь за вешалкой. Пусть в этот момент кто-нибудь попробует войти последним.</p>
+<p>Вот тут и пригодится коврик. Посмотрите, куда шагнул человек в мокрых ботинках и где оказался ребёнок, который уже разулся. Если их пути пересеклись на коврике, ребёнок отправится на кухню в мокрых носках.</p>
+<h3>Иногда достаточно передвинуть скамью</h3>
+<p>Допустим, сидящий человек вытянул ногу поперёк входа. Переставьте табуретки вдоль соседней стены и повторите опыт. Если теперь дверь закрывается за всеми, сфотографируйте эту расстановку. Оставьте в кадре и пакеты.</p>
+<p>Архитектору вы сможете показать точное место, где семья застревает. И попросить проверить один вариант планировки, прежде чем прибавлять дому ещё пару квадратных метров.</p>
+<a class="next" href="#dinner">Дальше — как примерить обеденный стол</a>
+</div>
+</article>
+<article id="dinner">
+<figure><img src="media/dinner.webp" loading="lazy" width="1122" height="1402" alt="Красный гнутый стул отодвинут от обеденного стола у окна. За спинкой виден проход в прихожую."></figure>
+<div class="copy">
+<div class="meta"><span>Загородный дом</span><span>Статья 2 из 2</span></div>
+<h2>Стол вошёл. <em>А гости?</em></h2>
+<p class="lead">Стоит кому-то встать за чайником, как ещё двоим приходится придвинуться к столу. На чертеже за их спинами был целый метр свободного места. Куда он делся?</p>
+<p>Откройте план столовой и посмотрите, как нарисованы стулья. Если сиденья аккуратно задвинуты под столешницу, перед вами столовая, в которой ещё никто не завтракает.</p>
+<h3>Куда делся метр</h3>
+<p>Возьмём для примера стол шириной 90 см. По обе стороны от него до стен остаётся по метру. Общая ширина комнаты получается 290 см.</p>
+<p>Допустим, за стол сел гость. От края столешницы до спинки его стула теперь 55 см. Вычитаем их из метра. На проход остаётся 45 см. А если гость отодвинулся ещё на 20 см, чтобы встать, у вас есть всего 25 см. И чайник по-прежнему на кухне.</p>
+<h3>Попробуйте со своим стулом</h3>
+<p>Попросите кого-нибудь сесть поудобнее. Измерьте расстояние от края стола до самой выступающей точки спинки. Подставьте это число и размер прохода с вашего плана.</p>
+<form id="space">
+<label>От стола до стены<span><input id="distance" name="gap" type="number" inputmode="decimal" min="1" max="999" step="any" value="100"> см</span></label>
+<label>От стола до спинки<span><input id="back" name="chair" type="number" inputmode="decimal" min="0" max="999" step="any" value="55"> см</span></label>
+<output for="distance back" aria-live="polite">Для прохода остаётся 45 см</output>
+</form>
+<p>Цифра сама по себе не скажет, удобно ли вам. Придвиньте стол к стене на расстояние из проекта. Попробуйте пройти за спинкой с подносом в руках. Сразу станет понятно, нужно ли просить гостя подвинуться.</p>
+<h3>Отдайте 15 см проходу на кухню</h3>
+<p>В нашем примере можно попробовать сдвинуть стол на 15 см к дальней стене. Со стороны кухни расстояние до стены увеличится до 115 см, а за спинкой останется 60 см. С противоположной стороны проход сузится до 30 см.</p>
+<p>Если с той стороны каждый день ходят на террасу, затея вряд ли сработает. А если там сидит человек, который первым забирается в угол с газетой и последним допивает кофе, спросите его. Вдруг он только об этом и мечтал.</p>
+<a class="next" href="index.html#window">Другие тексты в портфолио</a>
+</div>
+</article>
+</main>
+<footer><p>Демонстрационные статьи для блога о доме. Тексты и иллюстрации подготовлены с помощью ИИ. Размеры в примере условные.</p><a href="https://t.me/born4burn" rel="noopener">Обсудить статью в Telegram</a></footer>
+<script>
+const space=document.getElementById('space')
+const [gap,chair]=space.querySelectorAll('input')
+space.addEventListener('submit',e=>e.preventDefault())
+space.addEventListener('input',()=>{
+ const diff=gap.valueAsNumber-chair.valueAsNumber
+ const size=Math.abs(diff).toLocaleString('ru-RU',{maximumFractionDigits:2})
+ space.querySelector('output').textContent=!gap.validity.valid||!chair.validity.valid||!Number.isFinite(diff)?'Введите оба размера в сантиметрах':diff>0?'Для прохода остаётся '+size+' см':diff===0?'Спинка вплотную к стене':'Стулу не хватает '+size+' см'
+})
+</script>
+</body>
+</html>
