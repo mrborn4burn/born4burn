@@ -256,8 +256,15 @@ function buildFilm(){
 
 // A short loop of real frames printed onto a perforated, twisted film base.
 function buildRibbon(onload){
-  const frames=['fish-2','fish-3','snow-2','snow-1','fish-1','snow-3']
-  const columns=6, W=640,H=520
+  const frames=[
+    ['fish-2','В кадре целая стая. Счётчик рыб сбивается на бесконечность.'],
+    ['fish-3','Вторая камера разворачивается и показывает автора подводных кадров.'],
+    ['snow-2','«Загораем?» Одна реплика со склона превратилась в титр и рисунок.'],
+    ['snow-1','Первый урок на доске. Каждое падение приносит очко снегу.'],
+    ['fish-1','Рыбка замерла перед объективом. Так появилась идея фото на паспорт.'],
+    ['snow-3','Первый самостоятельный спуск. Счётчик исчезает, камера догоняет героиню.']
+  ]
+  const columns=frames.length, W=640,H=520
   const film=texture(W*columns,H,(c,w,h)=>{
     c.fillStyle='#1b1917';c.fillRect(0,0,w,h)
     for(let i=0;i<columns;i++){
@@ -267,7 +274,7 @@ function buildRibbon(onload){
       c.fillText('born4burn',x+320,280);c.textAlign='start'
       c.fillStyle='#fdad70';c.font='500 17px monospace'
       c.fillText('born4burn',x+450,484)
-      c.fillText((frames[i][0]==='f'?'A':'B')+' '+String(i+11),x+18,53)
+      c.fillText((frames[i][0].startsWith('fish')?'A':'B')+' '+String(i+11),x+18,53)
       c.beginPath();c.moveTo(x+568,468);c.lineTo(x+592,476);c.lineTo(x+568,484);c.fill()
       for(let j=0;j<8;j++)for(const y of [9,h-34]){
         c.save();c.beginPath();c.roundRect(x+18+j*80,y,42,25,5);c.clip();c.clearRect(x+j*80,y-1,80,26);c.restore()
@@ -277,12 +284,15 @@ function buildRibbon(onload){
         c.drawImage(image,x+9,65,W-18,390)
         film.needsUpdate=true;onload()
       }
-      image.src='media/'+frames[i]+'.jpg'
+      image.src='media/'+frames[i][0]+'.jpg'
     }
   })
   film.wrapS=T.RepeatWrapping
   const mat=new T.ShaderMaterial({
-    side:T.DoubleSide,transparent:true,uniforms:{film:{value:film},offset:{value:0},repeatX:{value:1}},
+    side:T.DoubleSide,transparent:true,uniforms:{
+      film:{value:film},offset:{value:0},repeatX:{value:1},selected:{value:-1e6},
+      preview:{value:film},fit:{value:new T.Vector2(1,1)},mixVideo:{value:0}
+    },
     vertexShader:`
     varying vec2 pos;varying vec3 norm;
     void main(){
@@ -290,15 +300,34 @@ function buildRibbon(onload){
       gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
     }`,
     fragmentShader:`
-    varying vec2 pos;varying vec3 norm;uniform sampler2D film;uniform float offset,repeatX;
+    varying vec2 pos;varying vec3 norm;uniform sampler2D film,preview;
+    uniform float offset,repeatX,selected,mixVideo;uniform vec2 fit;
     void main(){
-      vec4 f=texture2D(film,vec2(pos.x*repeatX+offset,pos.y));
+      vec2 uvFilm=vec2(pos.x*repeatX+offset,pos.y);
+      vec4 f=texture2D(film,uvFilm);
+      vec2 local=vec2(uvFilm.x*${columns}.-selected,pos.y);
+      vec2 photo=(local*vec2(640.,520.)-vec2(9.,65.))/vec2(622.,390.);
+      vec2 distancePx=min(photo,1.-photo)/max(fwidth(photo),vec2(.000001));
       if(f.a<.3)discard;
       vec3 n=normalize(norm);
       float rho=n.x+.39*n.y;
       float sheen=exp(-pow(abs(rho-.27)*9.,2.))*.084+exp(-pow(abs(rho+.5)*12.,2.))*.037;
       float rim=1.-smoothstep(0.,.006,min(pos.y,1.-pos.y));
       vec3 col=f.rgb*(.48+.49*abs(n.z))+.82*sheen*vec3(1.,.92,.83)+vec3(.16)*rim;
+      if(min(distancePx.x,distancePx.y)>=0.){
+        vec3 light=f.rgb;
+        if(mixVideo>0.){
+          // Preserve the titles and watermark on both portrait and landscape clips.
+          vec2 videoUV=(photo-.5)*fit+.5;
+          vec2 border=min(videoUV,1.-videoUV);
+          vec3 movie=sRGBTransferEOTF(texture2D(preview,videoUV)).rgb;
+          vec3 backing=fit.x>1.?texture2D(film,uvFilm,4.).rgb*.24:vec3(.005);
+          light=mix(light,min(border.x,border.y)<0.?backing:movie,mixVideo);
+        }
+        col=light*1.12+sheen*.35;
+      }else if(selected> -900000.){
+        col=mix(col,vec3(dot(col,vec3(.2126,.7152,.0722))),.36)*.56;
+      }
       gl_FragColor=vec4(col,f.a);
       #include <colorspace_fragment>
     }`
@@ -307,30 +336,55 @@ function buildRibbon(onload){
   const geo=new T.PlaneGeometry(1,1,N,1)
   const mesh=new T.Mesh(geo,mat)
   mesh.frustumCulled=false
-  const rays=new T.Raycaster()
+  const rays=new T.Raycaster(),uniforms=mat.uniforms
+  const tangent=new T.Vector3(),axis=new T.Vector3()
+  function select(index){
+    uniforms.selected.value=index??-1e6
+    uniforms.mixVideo.value=0
+    uniforms.preview.value=film
+  }
+  function preview(tex){
+    const aspect=tex.image.videoWidth/tex.image.videoHeight
+    const ratio=(622/390)/aspect
+    uniforms.fit.value.set(Math.max(1,ratio),Math.max(1,1/ratio))
+    uniforms.preview.value=tex
+  }
   function screenPoint(clientX,clientY,cam){
     let b=canvas.getBoundingClientRect()
+    if(!b.width||!b.height)return
     rays.setFromCamera(new T.Vector2((clientX-b.left)*2/b.width-1,1-(clientY-b.top)*2/b.height),cam)
     const hit=rays.intersectObject(mesh)[0];if(!hit)return
-    return frames[Math.floor(T.MathUtils.euclideanModulo(hit.uv.x*mat.uniforms.repeatX.value+mat.uniforms.offset.value,1)*columns)].split('-')[0]
+    // Keep the unwrapped index. A repeated image elsewhere on the roll stays dark.
+    const cell=(hit.uv.x*uniforms.repeatX.value+uniforms.offset.value)*columns
+    const index=Math.floor(cell),x=(cell-index)*W,y=hit.uv.y*H
+    if(x<9||x>W-9||y<65||y>H-65)return
+    const [name,line]=frames[T.MathUtils.euclideanModulo(index,columns)]
+    return {index,id:name.split('-')[0],line}
   }
-  function shape(t,s,aspect,dx,dy){
+  function shape(t,s,aspect,dx,dy,unfold=1){
     const attr=geo.attributes.position
     const width=5.6*aspect
     // Use a longer radius on narrow screens so the inside edge never folds over.
     const h=Math.min(3.08,width*.54)
     const turnRate=Math.min(6.0/width,.48)
     const arc=Math.min(1,width/9.2)
+    // Bend the free end behind the advancing edge around a transverse cylinder.
+    const front=width*(-.46+1.12*T.MathUtils.smoothstep(unfold,0,1))
+    const radius=Math.min(1.08,width*.125)
+    const segments=Math.min(N,Math.ceil(N*(.5+(front+PI*1.45*radius)/(width*1.32))))
+    geo.setDrawRange(0,segments*6)
     let u=0,px=0,py=0,pz=0
     for(let i=0;i<=N;i++){
-      const k=i/N,x=(k-.5)*width*1.32,
+      const k=i/N,rest=(k-.5)*width*1.32,
+        angle=Math.max(0,(rest-front)/radius),bend=Math.cos(angle),
+        x=angle>0?front+radius*Math.sin(angle):rest,
         a=x*turnRate+.48+.32*Math.sin(.38*t)+dx*.34,
         y=(.78*Math.sin(a)+.18*Math.sin(2*a+1.15))-.24*(1-arc)+dy*.17,
-        z=arc*(1.12*Math.sin(a+1.7)+.25*Math.cos(2*a)),
+        z=arc*(1.12*Math.sin(a+1.7)+.25*Math.cos(2*a))-radius*(1-bend),
         slope=(.78*Math.cos(a)+.36*Math.cos(2*a+1.15))*turnRate,
-        twist=(.53*Math.sin(a+1.1)+.25*Math.cos(a*2.1-.32*t)+.22*dy)*arc
-      const tangent=new T.Vector3(1,slope,arc*(1.12*Math.cos(a+1.7)-.50*Math.sin(2*a))*turnRate).normalize()
-      const axis=new T.Vector3(-slope,1,0).normalize().applyAxisAngle(tangent,twist)
+        twist=(.53*Math.sin(a+1.1)+.25*Math.cos(a*2.1-.32*t)+.22*dy)*arc*(1-T.MathUtils.smoothstep(angle,0,1.2))
+      tangent.set(bend,slope*bend,arc*(1.12*Math.cos(a+1.7)-.50*Math.sin(2*a))*turnRate*bend-Math.sin(angle)).normalize()
+      axis.set(-slope,1,0).normalize().applyAxisAngle(tangent,twist)
       if(i>0)u+=Math.hypot(x-px,y-py,z-pz)
       px=x;py=y;pz=z
       for(let j=0;j<2;j++){
@@ -339,12 +393,14 @@ function buildRibbon(onload){
         geo.attributes.uv.setX(i+j*(N+1),u)
       }
     }
+    geo.boundingSphere=null
     geo.attributes.uv.needsUpdate=attr.needsUpdate=true
     geo.computeVertexNormals()
     mat.uniforms.repeatX.value=H/(h*W*columns)
     mat.uniforms.offset.value=.365-.5*u*mat.uniforms.repeatX.value+t*.016-s*.10
   }
-  return{object:mesh,animate:shape,screenPoint}
+  return{object:mesh,animate:shape,screenPoint,select,preview,
+    fade(amount){uniforms.mixVideo.value=amount}}
 }
 
 function start(){
@@ -355,17 +411,97 @@ function start(){
   const models=[buildRibbon(()=>wake())],ortho=new T.OrthographicCamera(-5,5,2.8,-2.8,.1,40)
   ortho.position.z=10
   scene.add(models[0].object)
+  const ribbon=models[0],note=stage.querySelector('.frameNote')
+  let opening=document.documentElement.classList.contains('opening')
   let which=0,paused=motion.matches,visible=true,id,previous=0,elapsed=0,swapTime=5
+  let unfold=opening&&!paused?0:1
   let dragStart=0,dragY=0,drag=null,spin=0,x=0,y=0,dx=0,dy=0
+  let pointer,dragged=false,hover,delay,video,videoMap,frameId,videoStart
   const controls=document.querySelector('.controls'),lock=document.querySelector('.freeze')
   const buttons=['ribbon','optic','reel'].map(s=>document.getElementById(s))
+  const blocked=()=>opening||!visible||document.hidden||document.querySelector('dialog[open]')
+  const canPreview=()=>{
+    const net=navigator.connection
+    return !paused&&!motion.matches&&!blocked()&&!net?.saveData&&
+      !['slow-2g','2g'].includes(net?.effectiveType)
+  }
+  function stopPreview(){
+    clearTimeout(delay)
+    ribbon.select(hover?.index)
+    if(!video)return
+    if(frameId!=null)video.cancelVideoFrameCallback?.(frameId)
+    videoMap?.dispose()
+    video.onplaying=video.onerror=null
+    video.pause()
+    video.removeAttribute('src')
+    video.load()
+    video=videoMap=frameId=null
+  }
+  function playPreview(){
+    if(!hover||!canPreview())return
+    const clip=document.createElement('video')
+    video=clip
+    clip.loop=clip.muted=clip.playsInline=true
+    clip.onplaying=()=>{
+      if(clip!==video||videoMap)return
+      videoMap=new T.VideoTexture(clip)
+      videoMap.needsUpdate=true
+      videoStart=performance.now()
+      ribbon.preview(videoMap)
+      function frame(){
+        if(clip!==video)return
+        wake()
+        frameId=clip.requestVideoFrameCallback?.(frame)
+      }
+      frame()
+    }
+    clip.onerror=()=>{if(clip===video){stopPreview();wake()}}
+    clip.src='media/'+hover.id+'-loop.mp4'
+    clip.play().catch(clip.onerror)
+  }
+  function clearHover(){
+    if(!hover)return
+    hover=null
+    stopPreview()
+    if(note)note.hidden=true
+    canvas.style.cursor=''
+    previous=0
+    wake()
+  }
+  function hoverAt(e){
+    const hit=ribbon.screenPoint(e.clientX,e.clientY,ortho)
+    if(!hit){clearHover();return}
+    if(hover?.index!==hit.index){
+      hover=hit
+      stopPreview()
+      canvas.style.cursor='pointer'
+      if(note){
+        const card=document.querySelector('.grid a[href="#'+hit.id+'"]')
+        note.querySelector('b').textContent=card.querySelector('h3').textContent+' · '+card.querySelector('.mini').textContent
+        note.querySelector('span').textContent=hit.line
+        note.hidden=false
+      }
+      if(canPreview())delay=setTimeout(playPreview,250)
+      wake()
+    }
+    if(!note)return
+    const bounds=stage.getBoundingClientRect()
+    function position(cursor,start,length,size,viewport){
+      const min=Math.max(0,-start)+8,max=Math.min(length,viewport-start)-size-8
+      const p=cursor-start
+      return Math.round(T.MathUtils.clamp(p+18<=max?p+18:p-size-18,min,Math.max(min,max)))
+    }
+    const left=position(e.clientX,bounds.left,bounds.width,note.offsetWidth,innerWidth)
+    const top=position(e.clientY,bounds.top,bounds.height,note.offsetHeight,innerHeight)
+    note.style.transform='translate3d('+left+'px,'+top+'px,0)'
+  }
   function draw(){
     const narrow=window.innerWidth<=760
     const item=models[which],o=item.object
     const blend=1-Math.pow(1-Math.min(swapTime/.85,1),4)
     if(which===0){
       ortho.left=-2.8*cam.aspect;ortho.right=2.8*cam.aspect;ortho.updateProjectionMatrix()
-      item.animate(elapsed,spin,cam.aspect,dx,dy)
+      item.animate(elapsed,spin,cam.aspect,dx,dy,unfold)
       o.rotation.x=(1-blend)*1.12
       r.render(scene,ortho);return
     }
@@ -388,16 +524,47 @@ function start(){
   }
   function run(now){
     id=null
-    if(!visible||document.hidden||document.querySelector('dialog[open]'))return
-    if(previous && now-previous<26 && !paused){id=requestAnimationFrame(run);return}
+    if(blocked())return
+    if(previous&&now-previous<26&&!paused&&!hover&&unfold===1){id=requestAnimationFrame(run);return}
     const dt=Math.min(previous?(now-previous)*.001:0,.05);previous=now
-    if(!paused){if(drag===null)elapsed+=dt;swapTime+=dt}
-    dx+=(x-dx)*.105;dy+=(y-dy)*.105
-    draw()
-    if(!paused)id=requestAnimationFrame(run)
+    if(!hover){
+      if(!paused){
+        if(drag===null){elapsed+=dt;unfold=Math.min(1,unfold+dt/1.3)}
+        swapTime+=dt
+      }
+      dx+=(x-dx)*.105;dy+=(y-dy)*.105
+    }
+    if(videoMap)ribbon.fade(T.MathUtils.smoothstep(now-videoStart,0,180))
+    // Only the video texture changes while the strip is held under the cursor.
+    if(hover)r.render(scene,ortho)
+    else draw()
+    if(!paused&&(!hover||(videoMap&&!video.requestVideoFrameCallback)))wake()
   }
-  const wake=()=>{if(!id)id=requestAnimationFrame(run)}
+  const wake=()=>{if(!id&&!opening)id=requestAnimationFrame(run)}
+  function unspool(){
+    opening=false
+    previous=0
+    unfold=which===0&&!paused&&!motion.matches?0:1
+    clearHover()
+    draw()
+    wake()
+  }
+  window.addEventListener('unspool',unspool)
+  // Replay can cover the stage again. Resume even if the intro watchdog fires.
+  let covered=opening
+  new MutationObserver(()=>{
+    const next=document.documentElement.classList.contains('opening')
+    if(next===covered)return
+    covered=next
+    if(covered){opening=true;clearHover()}
+    else if(opening){
+      // Skip or timeout with no handoff event. Show the finished strip directly.
+      opening=false;previous=0;unfold=1
+      draw();wake()
+    }
+  }).observe(document.documentElement,{attributes:true,attributeFilter:['class']})
   const resize=()=>{
+    clearHover()
     const w=stage.clientWidth,h=stage.clientHeight
     if(!w||!h)return
     cam.aspect=w/h;cam.updateProjectionMatrix()
@@ -405,48 +572,74 @@ function start(){
     r.setSize(w,h,false);wake()
   }
   function freeze(state){
+    clearHover()
     paused=state
     lock.title=paused?'Включить движение':'Остановить движение'
     lock.setAttribute('aria-label',lock.title)
     lock.querySelector('path').setAttribute('d',paused?'M4 2L14 8 4 14Z':'M3 2h3v12H3zm7 0h3v12h-3z')
-    if(paused)swapTime=5
+    if(paused){swapTime=5;unfold=1}
     wake()
   }
   lock.onclick=()=>freeze(!paused)
   motion.addEventListener('change',e=>freeze(e.matches))
   buttons.forEach((b,i)=>b.onclick=()=>{
     if(which===i)return
+    clearHover()
+    unfold=1
     if(!lit){lights(scene,r);lit=true}
     if(!models[i])models[i]=i===1?buildOptic():buildFilm()
     scene.remove(models[which].object)
+    stage.querySelector('.gesture span').textContent=['Листайте плёнку и нажмите на кадр','Проведите по объективу, чтобы повернуть','Потяните катушку, чтобы повернуть'][i]
     scene.add(models[i].object);which=i;spin=0;swapTime=paused?5:0
     buttons.forEach((item,j)=>item.setAttribute('aria-pressed',i===j));wake()
   })
   canvas.addEventListener('pointerdown',e=>{
+    if(!e.isPrimary||e.button!==0||blocked())return
+    clearHover()
+    pointer=e.pointerId
+    dragged=false
     canvas.setPointerCapture(e.pointerId)
     dragStart=e.clientX;dragY=e.clientY;drag=spin
   })
   canvas.addEventListener('pointerup',e=>{
-    if(which!==0||drag===null||Math.hypot(e.clientX-dragStart,e.clientY-dragY)>6)return
-    let match=models[0].screenPoint(e.clientX,e.clientY,ortho)
-    if(match)document.querySelector('.grid a[href="#'+match+'"]').click()
+    if(pointer!==e.pointerId||which!==0||drag===null||dragged||Math.hypot(e.clientX-dragStart,e.clientY-dragY)>6)return
+    const hit=ribbon.screenPoint(e.clientX,e.clientY,ortho)
+    if(hit)document.querySelector('.grid a[href="#'+hit.id+'"]').click()
   })
-  canvas.addEventListener('lostpointercapture',()=>{drag=null})
+  function release(e){
+    if(pointer!==e.pointerId)return
+    pointer=drag=null
+    wake()
+  }
+  canvas.addEventListener('lostpointercapture',release)
+  canvas.addEventListener('pointercancel',release)
   canvas.addEventListener('pointermove',e=>{
-    if(drag!==null){spin=drag+(e.clientX-dragStart)*(which?5:7)/canvas.clientWidth;wake()}
-    else if(!paused){
+    if(!e.isPrimary||blocked())return
+    if(drag!==null){
+      if(pointer!==e.pointerId)return
+      if(Math.hypot(e.clientX-dragStart,e.clientY-dragY)>6)dragged=true
+      if(dragged){spin=drag+(e.clientX-dragStart)*(which?5:7)/canvas.clientWidth;wake()}
+      return
+    }
+    if(which===0&&e.pointerType!=='touch'&&unfold===1&&!e.buttons)hoverAt(e)
+    if(!paused&&!hover){
       const rect=canvas.getBoundingClientRect()
       x=(e.clientX-rect.left)*2/rect.width-1
       y=(e.clientY-rect.top)*2/rect.height-1
     }
   })
-  canvas.addEventListener('pointerleave',()=>{x=y=0})
-
-  document.addEventListener('visibilitychange',wake)
+  canvas.addEventListener('pointerleave',()=>{x=y=0;clearHover()})
+  window.addEventListener('scroll',clearHover,{passive:true})
+  window.addEventListener('blur',clearHover)
+  window.addEventListener('pagehide',clearHover)
+  navigator.connection?.addEventListener?.('change',clearHover)
+  document.addEventListener('visibilitychange',()=>{clearHover();wake()})
+  new MutationObserver(()=>{if(document.querySelector('dialog[open]'))clearHover()})
+    .observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']})
   document.addEventListener('close',wake,true)
-  new IntersectionObserver(([e])=>{visible=e.isIntersecting;wake()}).observe(canvas)
+  new IntersectionObserver(([e])=>{visible=e.isIntersecting;if(!visible)clearHover();wake()}).observe(canvas)
   new ResizeObserver(resize).observe(stage)
-  canvas.addEventListener('webglcontextlost',()=>{stage.classList.remove('ready');controls.hidden=true;visible=false})
+  canvas.addEventListener('webglcontextlost',()=>{stage.classList.remove('ready');controls.hidden=true;visible=false;clearHover()})
   freeze(paused);resize();draw();stage.classList.add('ready');controls.hidden=false
 }
 try{ start() }catch(error){ console.warn('3D недоступно',error) }

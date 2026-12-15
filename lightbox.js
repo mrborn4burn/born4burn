@@ -42,7 +42,7 @@ export function changeCover(fromImage, toImage) {
   if (interrupt) { interrupt(); return }
   if (!fromImage || !toImage || fromImage === toImage || toImage.hidden || document.hidden) return
   const host = toImage.parentElement
-  const dialog = toImage.closest('#wave')
+  const dialog = toImage.closest('dialog')
   if (!dialog?.open || !host || host !== fromImage.parentElement || !toImage.isConnected) return
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
   if (motion.matches || ![fromImage, toImage].every(img => img.complete && img.naturalWidth > 0)) return
