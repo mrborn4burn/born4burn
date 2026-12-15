@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ru" data-type="service">
+<head>
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ru_RU">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7f7f5">
+<meta name="page-type" content="service">
+<meta name="site-kind" content="other">
+<title>born4burn — видеомонтаж и моушн-дизайн</title>
+<meta name="description" content="Видеомонтаж от 2 500 ₽. Сценарии, моушн-дизайн, презентации и карточки товаров. Посмотрите работы и напишите в Telegram.">
+<meta property="og:title" content="born4burn — видео и дизайн">
+<meta property="og:description" content="3D, моушн-графика и короткие фильмы. Дизайн презентаций, карточки товаров и сценарии.">
+<meta property="og:image" content="https://mrborn4burn.github.io/born4burn/media/share.jpg">
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="main.css">
+<link rel="preload" href="media/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<script src="main.js" defer></script>
+<script type="module" src="studio.js"></script>
+</head>
+<body>
+<header class="hero" id="top">
+<div class="nav wrap">
+<a class="brand" href="#top" aria-label="born4burn, главная"><img src="mark.svg" alt="" width="40" height="40"><span>Видеомонтаж и графика</span></a>
+<nav aria-label="По сайту"><a href="#work">Работы</a><a href="#price">Цены</a><a href="#process">Как работаю</a></nav>
+<a class="direct" href="https://t.me/born4burn" target="_blank" rel="noopener">Написать в Telegram</a>
+</div>
+<h1 class="wrap" data-enter><img src="wordmark.svg" alt="born4burn" width="764" height="112" fetchpriority="high"></h1>
+<div class="stage">
+<a href="#ident" class="posterFallback" aria-label="Посмотреть моушн-заставку"><img src="media/ident.jpg" alt=""></a>
+<canvas aria-hidden="true"></canvas>
+</div>
+<div class="panel wrap">
+<a class="play" href="#ident"><i aria-hidden="true"></i><span>Смотреть заставку <small>00:09</small></span></a>
+<div class="controls" role="group" aria-label="Выберите 3D-сцену" hidden>
+<button id="ribbon" aria-pressed="true">Кинолента</button><button id="optic" aria-pressed="false">Объектив</button><button id="reel" aria-pressed="false">Катушка</button>
+<button class="freeze" aria-label="Остановить движение" title="Остановить движение"><svg viewBox="0 0 16 16"><path d="M3 2h3v12H3zm7 0h3v12h-3z"/></svg></button></div>
+</div>
+</header>
+<main>
+<section id="work" class="wrap">
+<div class="sectionTop"><h2>Работы</h2>
+<div class="filter" role="group" aria-label="Показать работы"><button aria-pressed="true" data-cat="all">Все</button><button aria-pressed="false" data-cat="films">Видео</button><button aria-pressed="false" data-cat="art">Дизайн</button><button aria-pressed="false" data-cat="story">Тексты</button></div></div>
+<div class="grid">
+<a class="item ident" data-type="films" href="#ident"><div class="media"><img loading="lazy" src="media/ident.jpg" alt="Заставка born4burn"><i class="mini" aria-hidden="true">00:09</i></div><h3>born4burn</h3><p>Анимация логотипа</p></a>
+<a class="item short" data-type="films" href="#fish"><div class="media"><img src="media/fish.jpg" alt="Девушка снимает под водой"><i class="mini" aria-hidden="true">00:40</i></div><h3>Две камеры</h3><p>Две точки съёмки, одна история</p></a>
+<a class="item tall" data-type="films" href="#snow"><div class="media"><img src="media/snow.jpg" alt="Первый спуск на сноуборде"><i class="mini" aria-hidden="true">00:40</i></div><h3>Мы учим ёлочку</h3><p>Вертикальное видео</p></a>
+<a class="item lot" data-type="art" href="#lot"><div class="media"><img loading="lazy" src="media/lesson-1.jpg" alt="Обложка практикума по торгам"></div><h3>Что входит в лот № 17?</h3><p>Учебная презентация</p></a>
+<a class="item wave" data-type="art" href="#wave"><div class="media"><img loading="lazy" src="media/wave-1.jpg" alt="Карточка беспроводных наушников Волна"></div><h3>Волна М01</h3><p>Три карточки товара</p></a>
+<a class="item cafe" data-type="story" href="#cafe"><div class="media"><img loading="lazy" src="media/cafe.webp" alt="Красная чашка эспрессо на утреннем солнце"></div><h3>Ещё пять минут</h3><p>Пост и сценарий для кофейни</p></a>
+</div>
+</section>
+<section id="price" class="wrap"><h2>Цены</h2>
+<p class="clarify">Здесь указаны стартовые цены. Пришлите пример и исходники, чтобы я мог оценить задачу.</p>
+<div class="rates">
+<div><h3>Монтаж до 15 секунд</h3><p>Нарезка по вашим таймкодам, музыка и один титр. Для короткого анонса или сторис.</p><strong>от 2 500 ₽</strong></div>
+<div><h3>Ролик до минуты</h3><p>Сценарий, монтаж, звук и субтитры. До пяти минут исходной записи.</p><strong>от 5 000 ₽</strong></div>
+<div><h3>Видео с графикой</h3><p>Ролик до минуты и две анимированные сцены. Например, сборка продукта и сравнение моделей.</p><strong>от 8 000 ₽</strong></div>
+<div><h3>Презентация</h3><p>Шаблон в цветах бренда и до десяти слайдов из готового материала.</p><strong>от 4 000 ₽</strong></div>
+<div><h3>Карточка товара</h3><p>Один макет для маркетплейса. Подбор ключевых свойств, обработка фото и вёрстка.</p><strong>от 1 500 ₽</strong></div>
+<div><h3>Текст или сценарий</h3><p>Пост для канала или короткий сценарий с репликами и планами съёмки.</p><strong>от 1 500 ₽</strong></div>
+</div>
+</section>
+<section id="process" class="wrap">
+<h2>Как работаю</h2>
+<ol class="steps">
+<li><h3>Согласуем сценарий</h3><p>Покажите, что сняли и где выйдет ролик. Предложу начало и финал, назову точную цену и срок.</p></li>
+<li><h3>Посмотрим монтаж</h3><p>Пришлю весь ролик с водяным знаком. Соберите замечания в один список с таймкодами. В стоимость входят три раунда правок.</p></li>
+<li><h3>Передам чистовик</h3><p>После вашего одобрения и зачисления оплаты отправлю видео без водяного знака в полном разрешении.</p></li>
+</ol></section>
+</main>
+<footer id="contact"><div class="wrap">
+<div class="contacts"><div><h2>Обсудим проект?</h2><p>Расскажите о задаче в Telegram. Если есть пример или исходники, приложите ссылку.</p></div>
+<div class="actions"><a class="telegram" target="_blank" rel="noopener" href="https://t.me/born4burn">@born4burn</a><button data-brief>Скопировать бриф</button></div></div>
+<a class="foot" href="#top" aria-label="Наверх"><img loading="lazy" src="reversed.svg" alt="born4burn" width="764" height="112"></a></div></footer>
+<dialog id="ident" aria-labelledby="identTitle"><h2 id="identTitle">born4burn</h2>
+<video playsinline controls preload="none" poster="media/ident.jpg" data-src="media/ident.mp4"></video>
+<p>Фирменная заставка для портфолио. 48 металлических пластин складываются в четвёрку из логотипа. Звук каждого поворота и стыка собран специально для этой анимации.</p></dialog>
+<dialog id="fish" aria-labelledby="fishTitle"><h2 id="fishTitle">Две камеры</h2>
+<video playsinline controls preload="none" poster="media/fish.jpg" data-src="media/fish.mp4"></video>
+<p>Она снимает рыб на рифе. Но кто в это время снимает её? В финале меняю точку зрения и показываю, что всё это время происходило за камерой.</p>
+<p class="credits">Музыка — <a href="https://freemusicarchive.org/music/aurosonmusic/single/beach-tropical-house/" target="_blank" rel="noopener">Beach Tropical House, AurosonMusic</a>. Фрагмент смонтирован и сведён со звуком камеры. <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. </p></dialog>
+<dialog id="snow" aria-labelledby="snowTitle"><h2 id="snowTitle">Мы учим ёлочку</h2>
+<video playsinline controls preload="none" poster="media/snow.jpg" data-src="media/snow.mp4"></video>
+<p>Урок на сноуборде. Живые реплики с трассы, крупные титры и музыка задают ритм короткой истории.</p></dialog>
+<dialog id="lot" aria-labelledby="lotTitle"><h2 id="lotTitle">Практикум по торгам</h2><p>Учебное демо на вымышленных данных. Вопрос, самостоятельная проверка, разбор решения.</p>
+<div class="slides"><img loading="lazy" src="media/lesson-1.jpg" alt="В лоте по 15 устройств по каждому из документов. Сходятся ли данные по моделям?"><img loading="lazy" src="media/lesson-2.jpg" alt="М-14 указан 8 и 6 раз, М-16 указан 2 и 4 раза. Мониторов по 5."><img loading="lazy" src="media/lesson-3.jpg" alt="В описи на два М-14 меньше и на два М-16 больше."></div><a class="pdf" href="media/lot.pdf" target="_blank" rel="noopener">Открыть PDF · 786 КБ</a></dialog>
+<dialog id="wave" aria-labelledby="waveTitle"><h2 id="waveTitle">Волна М01</h2><p>Концепт карточки для вымышленной модели. Три характеристики, которые покупатель может сравнить на одном экране.</p><div class="campaign"><img src="media/wave-1.jpg" alt="Волна М01. 40 часов музыки, 240 граммов, радиус связи 10 метров"><img src="media/wave-2.jpg" alt="Мягкая посадка и перфорированные амбушюры" hidden><img src="media/wave-3.jpg" alt="По два часа в день — 20 дней на одном заряде" hidden></div>
+<div class="switches" aria-label="Выбор карточки" role="group"><button aria-pressed="true">Обзор</button><button aria-pressed="false">Посадка</button><button aria-pressed="false">Заряд</button></div><a class="pdf" href="media/volna.pdf" target="_blank" rel="noopener">Открыть серию в PDF · 1,2 МБ</a></dialog>
+<dialog id="cafe" aria-labelledby="cafeTitle"><h2 id="cafeTitle">Ещё пять минут</h2><p class="credits">Концепт для кофейни · Текст и сценарий</p><img loading="lazy" src="media/cafe.webp" alt="Эспрессо и круассан на солнечном столике">
+<h3>Пост для канала</h3><p>В 8:10 солнце добирается до столика у окна. В 8:12 на столе появляется красная чашка. В 8:15 вы решаете, что следующий трамвай тоже подходит.</p><p>По будням с восьми до десяти варим эспрессо и печём круассаны. Попросите «Ещё пять минут» — так у нас называется этот завтрак.</p>
+<h3>Сценарий на 15 секунд</h3>
+<p><b>00–03 с.</b> За окном звенит трамвай. Рука в пальто тянется к дверной ручке.</p><p><b>03–08 с.</b> Склейка на движении. Та же рука берёт чашку за ручку. Ложечка звякает в тон трамваю.</p><p><b>08–12 с.</b> Крупный план. Ломается корочка круассана, на стол падают крошки. За окном уезжает трамвай.</p><p><b>12–15 с.</b> «Ещё пять минут». Завтрак по будням с 8 до 10.</p></dialog>
+</body></html>
