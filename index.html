@@ -16,7 +16,7 @@
 <link rel="icon" href="mark.svg">
 <script>
 try {
-  if ((!location.hash || location.hash === '#top') && !sessionStorage.getItem('b4b-intro')
+  if ((!location.hash || location.hash === '#top')
       && !matchMedia('(prefers-reduced-motion: reduce)').matches && !navigator.connection?.saveData) {
     document.documentElement.classList.add('opening')
     window.openingWatch = setTimeout(() => {
@@ -32,7 +32,7 @@ try {
 <link rel="modulepreload" href="lib/three.core.min.js">
 <link rel="modulepreload" href="lib/three.module.min.js">
 <link rel="modulepreload" href="logo.js">
-<script src="intro.js?v=5" defer></script>
+<script src="intro.js?v=6" defer></script>
 <script src="main.js?v=6" defer></script>
 <script type="module" src="studio.js?v=4"></script>
 <script type="module" src="type.js?v=1"></script>
