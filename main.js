@@ -189,7 +189,10 @@ document.addEventListener('click',e=>{
 })
 window.addEventListener('popstate',()=>showProject())
 window.addEventListener('hashchange',()=>showProject())
-showProject()
+// A modal sits above all CSS layers. Restore the requested chapter after the ident.
+if(document.documentElement.classList.contains('opening') && dialogs.some(d=>d.id===currentId())){
+  window.addEventListener('introend',()=>showProject(),{once:true})
+}else showProject()
 if('IntersectionObserver' in window && !still.matches) {
   const reveal=new IntersectionObserver(entries=>{
     for(const item of entries)if(item.isIntersecting){
