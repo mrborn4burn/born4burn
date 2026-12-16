@@ -291,7 +291,8 @@ function buildRibbon(onload){
   const mat=new T.ShaderMaterial({
     side:T.DoubleSide,transparent:true,uniforms:{
       film:{value:film},offset:{value:0},repeatX:{value:1},selected:{value:-1e6},
-      preview:{value:film},fit:{value:new T.Vector2(1,1)},mixVideo:{value:0}
+      preview:{value:film},fit:{value:new T.Vector2(1,1)},mixVideo:{value:0},
+      outline:{value:new T.Color(0xff321c)},stroke:{value:3}
     },
     vertexShader:`
     varying vec2 pos;varying vec3 norm;
@@ -302,6 +303,7 @@ function buildRibbon(onload){
     fragmentShader:`
     varying vec2 pos;varying vec3 norm;uniform sampler2D film,preview;
     uniform float offset,repeatX,selected,mixVideo;uniform vec2 fit;
+    uniform vec3 outline;uniform float stroke;
     void main(){
       vec2 uvFilm=vec2(pos.x*repeatX+offset,pos.y);
       vec4 f=texture2D(film,uvFilm);
@@ -314,7 +316,8 @@ function buildRibbon(onload){
       float sheen=exp(-pow(abs(rho-.27)*9.,2.))*.084+exp(-pow(abs(rho+.5)*12.,2.))*.037;
       float rim=1.-smoothstep(0.,.006,min(pos.y,1.-pos.y));
       vec3 col=f.rgb*(.48+.49*abs(n.z))+.82*sheen*vec3(1.,.92,.83)+vec3(.16)*rim;
-      if(min(distancePx.x,distancePx.y)>=0.){
+      float edge=min(distancePx.x,distancePx.y);
+      if(edge>=0.){
         vec3 light=f.rgb;
         if(mixVideo>0.){
           // Preserve the titles and watermark on both portrait and landscape clips.
@@ -324,7 +327,8 @@ function buildRibbon(onload){
           vec3 backing=fit.x>1.?texture2D(film,uvFilm,4.).rgb*.24:vec3(.005);
           light=mix(light,min(border.x,border.y)<0.?backing:movie,mixVideo);
         }
-        col=light*1.12+sheen*.35;
+        // Use screen pixels so the red edge follows the curl without getting thinner.
+        col=mix(outline,light*1.12+sheen*.35,smoothstep(stroke-.6,stroke+.6,edge));
       }else if(selected> -900000.){
         col=mix(col,vec3(dot(col,vec3(.2126,.7152,.0722))),.36)*.56;
       }
@@ -338,8 +342,11 @@ function buildRibbon(onload){
   mesh.frustumCulled=false
   const rays=new T.Raycaster(),uniforms=mat.uniforms
   const tangent=new T.Vector3(),axis=new T.Vector3()
+  let lap=0
   function select(index){
-    uniforms.selected.value=index??-1e6
+    uniforms.selected.value=index==null?-1e6:index-lap*columns
+  }
+  function clearPreview(){
     uniforms.mixVideo.value=0
     uniforms.preview.value=film
   }
@@ -359,7 +366,7 @@ function buildRibbon(onload){
     const index=Math.floor(cell),x=(cell-index)*W,y=hit.uv.y*H
     if(x<9||x>W-9||y<65||y>H-65)return
     const [name,line]=frames[T.MathUtils.euclideanModulo(index,columns)]
-    return {index,id:name.split('-')[0],line}
+    return {index:index+lap*columns,id:name.split('-')[0],line}
   }
   function shape(t,s,aspect,dx,dy,unfold=1){
     const attr=geo.attributes.position
@@ -397,9 +404,13 @@ function buildRibbon(onload){
     geo.attributes.uv.needsUpdate=attr.needsUpdate=true
     geo.computeVertexNormals()
     mat.uniforms.repeatX.value=H/(h*W*columns)
-    mat.uniforms.offset.value=.365-.5*u*mat.uniforms.repeatX.value+t*.016-s*.10
+    // Wrap the shader coordinates, but keep the same frame identity across the seam.
+    const phase=t/40-s*.10
+    lap=Math.floor(phase)
+    mat.uniforms.offset.value=.365-.5*u*mat.uniforms.repeatX.value+(phase-lap)
   }
-  return{object:mesh,animate:shape,screenPoint,select,preview,
+  return{object:mesh,animate:shape,screenPoint,select,preview,clearPreview,
+    setPixelRatio(ratio){uniforms.stroke.value=3*ratio},
     fade(amount){uniforms.mixVideo.value=amount}}
 }
 
@@ -414,7 +425,7 @@ function start(){
   let visible=true,id,previous=0,elapsed=0,aspect=1
   let unfold=opening&&!motion.matches?0:1
   let dragStart=0,dragY=0,drag=null,spin=0,x=0,y=0,dx=0,dy=0
-  let pointer,dragged=false,hover,delay,video,videoMap,frameId,videoStart
+  let pointer,dragged=false,cursor,hover,delay,video,videoMap,videoStart
   const blocked=()=>opening||!visible||document.hidden||document.querySelector('dialog[open]')
   const canPreview=()=>{
     const net=navigator.connection
@@ -423,15 +434,14 @@ function start(){
   }
   function stopPreview(){
     clearTimeout(delay)
-    ribbon.select(hover?.index)
+    ribbon.clearPreview()
     if(!video)return
-    if(frameId!=null)video.cancelVideoFrameCallback?.(frameId)
     videoMap?.dispose()
     video.onplaying=video.onerror=null
     video.pause()
     video.removeAttribute('src')
     video.load()
-    video=videoMap=frameId=null
+    video=videoMap=null
   }
   function playPreview(){
     if(!hover||!canPreview())return
@@ -444,29 +454,26 @@ function start(){
       videoMap.needsUpdate=true
       videoStart=performance.now()
       ribbon.preview(videoMap)
-      function frame(){
-        if(clip!==video)return
-        wake()
-        frameId=clip.requestVideoFrameCallback?.(frame)
-      }
-      frame()
     }
     clip.onerror=()=>{if(clip===video){stopPreview();wake()}}
     clip.src='media/'+hover.id+'-loop.mp4'
     clip.play().catch(clip.onerror)
   }
   function clearHover(){
+    cursor=null
+    leaveFrame()
+  }
+  function leaveFrame(){
     if(!hover)return
     hover=null
     stopPreview()
     if(note)note.hidden=true
     canvas.style.cursor=''
-    previous=0
     wake()
   }
   function hoverAt(e){
     const hit=ribbon.screenPoint(e.clientX,e.clientY,ortho)
-    if(!hit){clearHover();return}
+    if(!hit){leaveFrame();return}
     if(hover?.index!==hit.index){
       hover=hit
       stopPreview()
@@ -478,8 +485,8 @@ function start(){
         note.hidden=false
       }
       if(canPreview())delay=setTimeout(playPreview,250)
-      wake()
-    }
+    }else if(!e.moved)return
+    e.moved=false
     if(!note)return
     const bounds=stage.getBoundingClientRect()
     function position(cursor,start,length,size,viewport){
@@ -492,29 +499,28 @@ function start(){
     note.style.transform='translate3d('+left+'px,'+top+'px,0)'
   }
   function draw(){
-    const brake=Math.max(0,elapsed-3)
-    ribbon.animate(elapsed-.5*brake*brake,spin,aspect,dx,dy,unfold)
+    ribbon.animate(elapsed,spin,aspect,dx,dy,unfold)
+    // Pick after deforming the mesh, even when the mouse hasn't moved.
+    if(cursor&&unfold===1)hoverAt(cursor)
+    ribbon.select(hover?.index)
     r.render(scene,ortho)
   }
   function run(now){
     id=null
-    if(blocked())return
-    if(previous&&now-previous<26&&!motion.matches&&!hover&&unfold===1){id=requestAnimationFrame(run);return}
+    if(blocked()){previous=0;return}
+    if(previous&&now-previous<26&&!motion.matches&&drag===null&&unfold===1){wake();return}
     const dt=Math.min(previous?(now-previous)*.001:0,.05);previous=now
+    const rolling=!motion.matches&&drag===null
+    if(rolling){
+      elapsed+=dt
+      unfold=Math.min(1,unfold+dt/1.3)
+    }
     if(!hover){
-      // Let the first advance coast to a stop, then move only on input.
-      if(!motion.matches&&drag===null){
-        elapsed=Math.min(4,elapsed+dt)
-        unfold=Math.min(1,unfold+dt/1.3)
-      }
       dx+=(x-dx)*.105;dy+=(y-dy)*.105
     }
     if(videoMap)ribbon.fade(T.MathUtils.smoothstep(now-videoStart,0,180))
-    // Only the video texture changes while the strip is held under the cursor.
-    if(hover)r.render(scene,ortho)
-    else draw()
-    const moving=drag===null&&(elapsed<4||unfold<1||Math.abs(x-dx)+Math.abs(y-dy)>.002)
-    if(!motion.matches&&(hover?videoMap&&!video.requestVideoFrameCallback:moving))wake()
+    draw()
+    if(rolling)wake()
   }
   const wake=()=>{if(!id&&!opening)id=requestAnimationFrame(run)}
   function unspool(){
@@ -546,6 +552,7 @@ function start(){
     aspect=w/h
     ortho.left=-2.8*aspect;ortho.right=2.8*aspect;ortho.updateProjectionMatrix()
     r.setPixelRatio(Math.min(1.75,window.devicePixelRatio,2050/w))
+    ribbon.setPixelRatio(r.getPixelRatio())
     r.setSize(w,h,false);wake()
   }
   motion.addEventListener('change',()=>{
@@ -581,7 +588,10 @@ function start(){
       if(dragged){spin=drag+(e.clientX-dragStart)*7/canvas.clientWidth;wake()}
       return
     }
-    if(e.pointerType!=='touch'&&unfold===1&&!e.buttons)hoverAt(e)
+    if(e.pointerType!=='touch'&&!e.buttons){
+      cursor={clientX:e.clientX,clientY:e.clientY,moved:true}
+      wake()
+    }
     if(!motion.matches&&!hover&&e.pointerType!=='touch'){
       const rect=canvas.getBoundingClientRect()
       x=(e.clientX-rect.left)*2/rect.width-1
