@@ -127,6 +127,7 @@ dialog:focus{outline:none}
 .filter{flex-wrap:wrap}
 .categories{row-gap:4px}
 .collection{padding-top:clamp(56px,7vw,120px)}
+.featured[hidden]~.collection:not([hidden]){padding-top:8px}
 .collection>h3{margin-bottom:28px;font-size:clamp(1.9rem,4vw,4rem);letter-spacing:-.04em}
 .edition{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,2.6vw,50px)}
 .editionItem .media{width:100%;aspect-ratio:4/5;flex:none}
@@ -155,6 +156,10 @@ dialog:focus{outline:none}
  .filter.categories,.filter.methods{display:flex;width:100%;gap:0 19px;justify-content:flex-start}
  .categories button,.methods button{font-size:.95rem}
  .chapters button{font-size:.9rem}
+}
+@media(max-width:465px){
+ .filter.categories{display:grid;grid-template-columns:repeat(3,1fr);column-gap:12px;justify-items:start}
+ .categories button{min-width:44px;text-align:left}
 }
 @media(max-width:380px){
  .chapters button{font-size:.82rem}

@@ -164,10 +164,25 @@ footer p,.clarify{font-size:1rem}
 }
 
 /* The same 24 blades appear in two banks in the opening film. */
-.brand svg g {fill:var(--accent);transform-origin:28px 28px;transition:transform .72s var(--ease)}
-.brand:is(:hover,:focus-visible) g{transform:rotate(120deg)}
+.brand svg g{fill:var(--accent);transform-origin:28px 28px}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+  .brand svg{transition:transform .32s var(--ease)}
+  .brand svg g{transition:transform .58s var(--ease)}
+  .brand svg>path{transform-origin:28px 28px;transition:transform .32s var(--ease)}
+  .brand:is(:hover,:focus-visible) svg{transform:perspective(120px) rotateY(-25deg) rotateX(13deg)}
+  .brand:is(:hover,:focus-visible) g{transform:rotate(150deg) scale(.89)}
+  .brand:is(:hover,:focus-visible) svg>path{transform:translateX(1px) scale(1.18)}
+}
 .brand svg{margin-left:-4px}
-.hero h1 svg{overflow:visible;touch-action:pan-y}
+.hero h1{position:relative}
+.hero h1 svg{overflow:visible;touch-action:pan-y pinch-zoom}
+.type-relief{position:absolute;width:calc(100% * 796 / 764);height:auto;aspect-ratio:796/148;left:50%;bottom:0;transform:translate(-50%,12.16216%);pointer-events:none;visibility:hidden}
+.sculpted .type-relief{visibility:visible}
+.hero h1.sculpted svg{opacity:0}
+@media (prefers-reduced-motion:no-preference){
+  .hero h1 svg{transition:transform .34s var(--ease)}
+  .hero h1.folded svg{transform:perspective(1200px) rotateX(12deg)}
+}
 .hero h1 g{transform-box:fill-box;transform-origin:center}
 .out{flex-shrink:0;transition:transform .32s var(--ease)}
 a:is(:hover,:focus-visible) .out{transform:translate(3px,-3px)}

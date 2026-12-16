@@ -13,15 +13,56 @@ function appear(el,frames,duration,delay=0) {
   el.animate(frames,{duration,delay,fill:'backwards',id:'enter',easing:'cubic-bezier(.2,.72,.17,1)'})
 }
 
-list('[data-cat]').forEach(b => b.onclick = () => {
+const cards=list('.grid .item')
+const filters=list('[data-cat]')
+const seen=new WeakSet()
+const visible=frame=>{
+  const rect=frame.getBoundingClientRect()
+  return rect.width>0&&rect.height>0&&rect.bottom>0&&rect.top<innerHeight
+}
+
+// The media box is the matte. Move only its photograph, keeping type and
+// timecodes fixed. Individual scale leaves the CSS hover transform intact.
+function revealFrame(frame,filtered=false){
+  if(!filtered&&seen.has(frame))return
+  seen.add(frame)
+  firstView?.unobserve(frame)
+  const image=frame.querySelector('img')
+  if(!image||still.matches||frame.classList.contains('running'))return
+  appear(image,[
+    {scale:filtered?'1.04':'1.065',translate:'0 1.25%',opacity:.88},
+    {scale:'1',translate:'0 0%',opacity:1}
+  ],filtered?275:460)
+}
+
+const firstView='IntersectionObserver' in window?new IntersectionObserver(entries=>{
+  for(const {target,isIntersecting} of entries){
+    if(isIntersecting&&visible(target))revealFrame(target)
+  }
+}):null
+for(const card of cards)firstView?.observe(card.querySelector('.media'))
+
+filters.forEach(b => b.onclick = () => {
   const cat=b.dataset.cat
   if(b.getAttribute('aria-pressed')==='true')return
-  list('[data-cat]').forEach(other=>other.setAttribute('aria-pressed',other===b))
+  const frames=cards.map(card=>card.querySelector('.media'))
+  const before=new Set(frames.filter(visible))
+  filters.forEach(other=>other.setAttribute('aria-pressed',other===b))
   one('.featured').classList.toggle('single',cat!=='all')
   one('.featured').hidden=cat==='blog'
   list('[data-family]').forEach(c=>c.hidden=cat!=='all'&&c.dataset.family!==cat)
-  list('.item').forEach(item=>item.hidden=cat!=='all' && cat!==item.dataset.type)
-  list('.item:not([hidden])').slice(0,6).forEach((item,i)=>appear(item,[{opacity:.3,transform:'translateY(14px)'},{opacity:1,transform:'none'}],260,i*34))
+  for(const item of cards)item.hidden=cat!=='all'&&cat!==item.dataset.type
+  // Read the final layout once. A queued observer entry cannot restart a
+  // filter reveal, and cards that stayed on screen don't blink.
+  const after=new Set(frames.filter(visible))
+  for(const frame of before)if(!after.has(frame)){
+    frame.getAnimations({subtree:true}).filter(a=>a.id==='enter').forEach(a=>a.cancel())
+  }
+  for(const frame of after)if(!before.has(frame))revealFrame(frame,true)
+})
+
+still.addEventListener('change',()=>{
+  if(still.matches)document.getAnimations().filter(a=>a.id==='enter').forEach(a=>a.cancel())
 })
 
 function dismiss(d) {
@@ -43,7 +84,6 @@ function showProject(play=false) {
     return
   }
   if(d.querySelector('.screen > img')&&!coverModule&&!still.matches)import('./lightbox.js').then(m=>coverModule=m).catch(()=>{})
-  const src=play&&opener?.querySelector('.media')?.getBoundingClientRect()
   const v=d.querySelector('video')
   turn(d,page,false)
   d.showModal()
@@ -53,14 +93,12 @@ function showProject(play=false) {
     if(!v.hasAttribute('src'))v.src=v.dataset.src
     if(play&&!page)v.play().catch(()=>{})
   }
-  const r=d.getBoundingClientRect()
-  if(src?.width && !still.matches) {
-    const x=src.left+src.width/2-r.left-r.width/2
-    const y=src.top+src.height/2-r.top-r.height/2
-    const z=Math.max(.45,Math.min(.9,src.width/r.width))
-    appear(d,[{opacity:.6,transform:'translate('+x+'px,'+y+'px) scale('+z+')'},{opacity:1,transform:'none'}],365)
-  }else appear(d,[{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],235)
-  appear(d.querySelector('.story'),[{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'none'}],310,95)
+  // Open at final size so type stays sharp and the close target never moves.
+  appear(d,[{opacity:.72},{opacity:1}],165)
+  appear(d.querySelector('.screen'),[
+    {clipPath:'inset(4% 0)',opacity:.84},
+    {clipPath:'inset(0% 0)',opacity:1}
+  ],270)
   for(const img of at(d,'.screen img'))img.loading='eager'
 }
 
@@ -159,7 +197,7 @@ if('IntersectionObserver' in window && !still.matches) {
       appear(item.target,[{opacity:.4,transform:'translateY(22px)'},{opacity:1,transform:'none'}],480)
     }
   },{threshold:.08})
-  list('.item,.rates a,.steps li').forEach(n=>reveal.observe(n))
+  list('.rates a,.steps li').forEach(n=>reveal.observe(n))
 }
 // Only the currently selected preview is decoded. Never start sound in the grid.
 if ('IntersectionObserver' in window) {

@@ -118,14 +118,4 @@
   intro.addEventListener('touchmove',done,{passive:true})
   reduce.addEventListener('change',done)
   if(root.classList.contains('opening'))play()
-  let last=null
-  mark.addEventListener('pointermove',e=>{
-    const current=e.target.closest('g')
-    if(!current||current===last||reduce.matches||e.pointerType==='touch'||job)return
-    last=current
-    current.getAnimations().forEach(a=>a.cancel())
-    const sign=[...mark.children].indexOf(current)<4?1:-1
-    current.animate?.([{transform:'none'},{transform:'translateY('+sign*8+'%) skewX(-4deg)',offset:.32},{transform:'none'}],{duration:440,easing:'cubic-bezier(.22,.58,.3,1)'})
-  })
-  mark.addEventListener('pointerleave',()=>last=null)
 })()
