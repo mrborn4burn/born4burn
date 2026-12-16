@@ -236,7 +236,7 @@ function buildFilm(){
   roll.rotation.x=PI/2
   const path=new T.CatmullRomCurve3([
     [1.698,0,0],[1.47,-.86,0],[.64,-1.58,0],[-.55,-1.91,.12],[-1.8,-1.63,.51],
-    [-2.25,-.86,1],[-1.55,-.38,1.65],[-.38,-.46,2.05],[1.05,-.92,2.19],[2.72,-.84,1.72],[5.8,-.18,.65],[8,1.2,-.6]
+    [-2.25,-.86,1],[-1.55,-.38,1.65],[-.38,-.46,2.05],[1.05,-.92,2.19],[2.45,-.84,1.74],[3.68,-.29,.98],[4.2,.62,.42]
   ].map(a=>new T.Vector3(...a)))
   const rib=new T.PlaneGeometry(1,1,160,1)
   let positions=rib.attributes.position
@@ -406,23 +406,19 @@ function buildRibbon(onload){
 function start(){
   const r=new T.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'low-power'})
   const scene=new T.Scene()
-  const cam=new T.PerspectiveCamera(31,1,.2,40)
-  let lit=false
-  const models=[buildRibbon(()=>wake())],ortho=new T.OrthographicCamera(-5,5,2.8,-2.8,.1,40)
+  const ortho=new T.OrthographicCamera(-5,5,2.8,-2.8,.1,40)
   ortho.position.z=10
-  scene.add(models[0].object)
-  const ribbon=models[0],note=stage.querySelector('.frameNote')
+  const ribbon=buildRibbon(()=>wake()),note=stage.querySelector('.frameNote')
+  scene.add(ribbon.object)
   let opening=document.documentElement.classList.contains('opening')
-  let which=0,paused=motion.matches,visible=true,id,previous=0,elapsed=0,swapTime=5
-  let unfold=opening&&!paused?0:1
+  let visible=true,id,previous=0,elapsed=0,aspect=1
+  let unfold=opening&&!motion.matches?0:1
   let dragStart=0,dragY=0,drag=null,spin=0,x=0,y=0,dx=0,dy=0
   let pointer,dragged=false,hover,delay,video,videoMap,frameId,videoStart
-  const controls=document.querySelector('.controls'),lock=document.querySelector('.freeze')
-  const buttons=['ribbon','optic','reel'].map(s=>document.getElementById(s))
   const blocked=()=>opening||!visible||document.hidden||document.querySelector('dialog[open]')
   const canPreview=()=>{
     const net=navigator.connection
-    return !paused&&!motion.matches&&!blocked()&&!net?.saveData&&
+    return !motion.matches&&!blocked()&&!net?.saveData&&
       !['slow-2g','2g'].includes(net?.effectiveType)
   }
   function stopPreview(){
@@ -496,41 +492,20 @@ function start(){
     note.style.transform='translate3d('+left+'px,'+top+'px,0)'
   }
   function draw(){
-    const narrow=window.innerWidth<=760
-    const item=models[which],o=item.object
-    const blend=1-Math.pow(1-Math.min(swapTime/.85,1),4)
-    if(which===0){
-      ortho.left=-2.8*cam.aspect;ortho.right=2.8*cam.aspect;ortho.updateProjectionMatrix()
-      item.animate(elapsed,spin,cam.aspect,dx,dy,unfold)
-      o.rotation.x=(1-blend)*1.12
-      r.render(scene,ortho);return
-    }
-    const spool=which===2
-    const wd=narrow?5.35:6.2
-    cam.position.z=Math.max((narrow?5.75:5.9),wd/cam.aspect)/(2*Math.tan(cam.fov*PI/360))
-    cam.position.x=0
-
-    const tilt=elapsed*.52
-    o.position.x=0
-    o.position.y=spool?.12:0
-    const drift=.1*Math.sin(tilt)
-    o.rotation.order='ZXY'
-    o.rotation.x=(spool?.15:-.08)+dy*.26+drift
-    o.rotation.y=(spool?.46:-.68)+dx*.32+drift+spin+0+1.55*(1-blend)
-    o.rotation.z=(spool?.045:-.41)+.065*Math.sin(tilt*.7)
-    o.scale.setScalar((spool?.84:1)*(.5+.5*blend))
-    item.animate(elapsed,Math.min(.75,Math.abs(dx)))
-    r.render(scene,cam)
+    const brake=Math.max(0,elapsed-3)
+    ribbon.animate(elapsed-.5*brake*brake,spin,aspect,dx,dy,unfold)
+    r.render(scene,ortho)
   }
   function run(now){
     id=null
     if(blocked())return
-    if(previous&&now-previous<26&&!paused&&!hover&&unfold===1){id=requestAnimationFrame(run);return}
+    if(previous&&now-previous<26&&!motion.matches&&!hover&&unfold===1){id=requestAnimationFrame(run);return}
     const dt=Math.min(previous?(now-previous)*.001:0,.05);previous=now
     if(!hover){
-      if(!paused){
-        if(drag===null){elapsed+=dt;unfold=Math.min(1,unfold+dt/1.3)}
-        swapTime+=dt
+      // Let the first advance coast to a stop, then move only on input.
+      if(!motion.matches&&drag===null){
+        elapsed=Math.min(4,elapsed+dt)
+        unfold=Math.min(1,unfold+dt/1.3)
       }
       dx+=(x-dx)*.105;dy+=(y-dy)*.105
     }
@@ -538,13 +513,14 @@ function start(){
     // Only the video texture changes while the strip is held under the cursor.
     if(hover)r.render(scene,ortho)
     else draw()
-    if(!paused&&(!hover||(videoMap&&!video.requestVideoFrameCallback)))wake()
+    const moving=drag===null&&(elapsed<4||unfold<1||Math.abs(x-dx)+Math.abs(y-dy)>.002)
+    if(!motion.matches&&(hover?videoMap&&!video.requestVideoFrameCallback:moving))wake()
   }
   const wake=()=>{if(!id&&!opening)id=requestAnimationFrame(run)}
   function unspool(){
     opening=false
     previous=0
-    unfold=which===0&&!paused&&!motion.matches?0:1
+    elapsed=0;unfold=motion.matches?1:0
     clearHover()
     draw()
     wake()
@@ -567,31 +543,15 @@ function start(){
     clearHover()
     const w=stage.clientWidth,h=stage.clientHeight
     if(!w||!h)return
-    cam.aspect=w/h;cam.updateProjectionMatrix()
+    aspect=w/h
+    ortho.left=-2.8*aspect;ortho.right=2.8*aspect;ortho.updateProjectionMatrix()
     r.setPixelRatio(Math.min(1.75,window.devicePixelRatio,2050/w))
     r.setSize(w,h,false);wake()
   }
-  function freeze(state){
+  motion.addEventListener('change',()=>{
     clearHover()
-    paused=state
-    lock.title=paused?'Включить движение':'Остановить движение'
-    lock.setAttribute('aria-label',lock.title)
-    lock.querySelector('path').setAttribute('d',paused?'M4 2L14 8 4 14Z':'M3 2h3v12H3zm7 0h3v12h-3z')
-    if(paused){swapTime=5;unfold=1}
+    x=y=dx=dy=0;unfold=1
     wake()
-  }
-  lock.onclick=()=>freeze(!paused)
-  motion.addEventListener('change',e=>freeze(e.matches))
-  buttons.forEach((b,i)=>b.onclick=()=>{
-    if(which===i)return
-    clearHover()
-    unfold=1
-    if(!lit){lights(scene,r);lit=true}
-    if(!models[i])models[i]=i===1?buildOptic():buildFilm()
-    scene.remove(models[which].object)
-    stage.querySelector('.gesture span').textContent=['Листайте плёнку и нажмите на кадр','Проведите по объективу, чтобы повернуть','Потяните катушку, чтобы повернуть'][i]
-    scene.add(models[i].object);which=i;spin=0;swapTime=paused?5:0
-    buttons.forEach((item,j)=>item.setAttribute('aria-pressed',i===j));wake()
   })
   canvas.addEventListener('pointerdown',e=>{
     if(!e.isPrimary||e.button!==0||blocked())return
@@ -602,7 +562,7 @@ function start(){
     dragStart=e.clientX;dragY=e.clientY;drag=spin
   })
   canvas.addEventListener('pointerup',e=>{
-    if(pointer!==e.pointerId||which!==0||drag===null||dragged||Math.hypot(e.clientX-dragStart,e.clientY-dragY)>6)return
+    if(pointer!==e.pointerId||drag===null||dragged||Math.hypot(e.clientX-dragStart,e.clientY-dragY)>6)return
     const hit=ribbon.screenPoint(e.clientX,e.clientY,ortho)
     if(hit)document.querySelector('.grid a[href="#'+hit.id+'"]').click()
   })
@@ -618,17 +578,18 @@ function start(){
     if(drag!==null){
       if(pointer!==e.pointerId)return
       if(Math.hypot(e.clientX-dragStart,e.clientY-dragY)>6)dragged=true
-      if(dragged){spin=drag+(e.clientX-dragStart)*(which?5:7)/canvas.clientWidth;wake()}
+      if(dragged){spin=drag+(e.clientX-dragStart)*7/canvas.clientWidth;wake()}
       return
     }
-    if(which===0&&e.pointerType!=='touch'&&unfold===1&&!e.buttons)hoverAt(e)
-    if(!paused&&!hover){
+    if(e.pointerType!=='touch'&&unfold===1&&!e.buttons)hoverAt(e)
+    if(!motion.matches&&!hover&&e.pointerType!=='touch'){
       const rect=canvas.getBoundingClientRect()
       x=(e.clientX-rect.left)*2/rect.width-1
       y=(e.clientY-rect.top)*2/rect.height-1
+      wake()
     }
   })
-  canvas.addEventListener('pointerleave',()=>{x=y=0;clearHover()})
+  canvas.addEventListener('pointerleave',()=>{x=y=0;clearHover();wake()})
   window.addEventListener('scroll',clearHover,{passive:true})
   window.addEventListener('blur',clearHover)
   window.addEventListener('pagehide',clearHover)
@@ -639,7 +600,110 @@ function start(){
   document.addEventListener('close',wake,true)
   new IntersectionObserver(([e])=>{visible=e.isIntersecting;if(!visible)clearHover();wake()}).observe(canvas)
   new ResizeObserver(resize).observe(stage)
-  canvas.addEventListener('webglcontextlost',()=>{stage.classList.remove('ready');controls.hidden=true;visible=false;clearHover()})
-  freeze(paused);resize();draw();stage.classList.add('ready');controls.hidden=false
+  canvas.addEventListener('webglcontextlost',()=>{stage.classList.remove('ready');visible=false;clearHover()})
+  resize();draw();stage.classList.add('ready')
 }
-try{ start() }catch(error){ console.warn('3D недоступно',error) }
+// Both still lifes share a single light rig and a single offscreen GL context.
+// Keep a 2D copy on each canvas so the GPU can sleep between interactions.
+function setupProps(){
+  const scene=new T.Scene(),cam=new T.PerspectiveCamera(31,1,.2,40)
+  const pointer=matchMedia('(hover:hover) and (pointer:fine)')
+  let renderer,current,disabled=false
+  function fallback(error){
+    disabled=true
+    document.querySelectorAll('.prop canvas').forEach(c=>c.classList.remove('ready'))
+    console.warn('3D недоступно',error)
+  }
+  function paint(model,ctx){
+    if(!renderer){
+      renderer=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'})
+      renderer.domElement.addEventListener('webglcontextlost',fallback)
+      lights(scene,renderer)
+    }
+    if(current!==model){
+      if(current)scene.remove(current.object)
+      current=model
+      scene.add(model.object)
+    }
+    const {width,height}=ctx.canvas
+    if(renderer.domElement.width!==width||renderer.domElement.height!==height)
+      renderer.setSize(width,height,false)
+    cam.aspect=width/height
+    cam.updateProjectionMatrix()
+    renderer.render(scene,cam)
+    ctx.clearRect(0,0,width,height)
+    ctx.drawImage(renderer.domElement,0,0)
+    ctx.canvas.classList.add('ready')
+  }
+  for(const c of document.querySelectorAll('.prop canvas')){
+    const ctx=c.getContext('2d'),spool=c.dataset.model==='spool'
+    if(!ctx)continue
+    let model,visible=false,id,previous,drag,spin=0,x=0,y=0,dx=0,dy=0
+    let progress=motion.matches?1:0
+    function wake(){
+      if(visible&&!disabled&&!id&&!document.hidden&&!document.querySelector('dialog[open]'))
+        id=requestAnimationFrame(render)
+    }
+    function render(now){
+      id=null
+      if(!visible||disabled||document.hidden||document.querySelector('dialog[open]'))return
+      const dt=Math.min(.05,previous?(now-previous)/1000:.016)
+      previous=now
+      if(!drag)progress=Math.min(1,progress+dt/1.25)
+      const rest=(1-progress)**3
+      const follow=1-Math.exp(-dt*12)
+      dx+=(x-dx)*follow;dy+=(y-dy)*follow
+      try{
+        model??=spool?buildFilm():buildOptic()
+        const o=model.object
+        cam.position.z=(spool?5.5:5.55)/(2*Math.tan(cam.fov*PI/360))
+        o.position.set(spool?-.74:0,spool?.21:0,0)
+        o.rotation.order='ZXY'
+        o.rotation.x=(spool?.16:-.08)+dy*(spool?.11:.19)
+        o.rotation.y=(spool?.43:-.66)+dx*(spool?.22:.34)+(spool?0:spin+rest*.56)
+        o.rotation.z=spool?.045:-.41
+        if(spool)model.animate(3-rest*5+spin*7)
+        else model.animate(2-rest*3+spin,Math.min(.75,Math.abs(dx)+rest*.45))
+        paint(model,ctx)
+      }catch(error){fallback(error);return}
+      if(!drag&&(progress<1||Math.abs(x-dx)+Math.abs(y-dy)>.002))wake()
+    }
+    new ResizeObserver(()=>{
+      const ratio=Math.min(2,Math.max(1.5,devicePixelRatio),1024/c.clientWidth)
+      c.width=Math.round(c.clientWidth*ratio);c.height=Math.round(c.clientHeight*ratio)
+      wake()
+    }).observe(c)
+    new IntersectionObserver(([entry])=>{
+      visible=entry.isIntersecting
+      previous=0
+      wake()
+    }).observe(c)
+    c.addEventListener('pointerdown',e=>{
+      if(!e.isPrimary||e.button!==0)return
+      drag={id:e.pointerId,x:e.clientX,spin}
+      c.setPointerCapture(e.pointerId)
+    })
+    c.addEventListener('pointermove',e=>{
+      if(!e.isPrimary)return
+      if(drag){
+        if(e.pointerId!==drag.id)return
+        spin=drag.spin+(e.clientX-drag.x)*5/c.clientWidth
+      }else{
+        if(motion.matches||!pointer.matches||e.pointerType==='touch'||e.buttons)return
+        const rect=c.getBoundingClientRect()
+        x=2*(e.clientX-rect.left)/rect.width-1
+        y=2*(e.clientY-rect.top)/rect.height-1
+      }
+      wake()
+    })
+    c.addEventListener('lostpointercapture',()=>{drag=null;wake()})
+    c.addEventListener('pointerleave',()=>{x=y=0;wake()})
+    motion.addEventListener('change',()=>{
+      if(motion.matches){x=y=dx=dy=0;progress=1;wake()}
+    })
+    document.addEventListener('visibilitychange',wake)
+    document.addEventListener('close',wake,true)
+  }
+}
+
+try{ start();setupProps() }catch(error){ console.warn('3D недоступно',error) }

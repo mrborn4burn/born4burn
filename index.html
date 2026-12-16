@@ -26,15 +26,15 @@ try {
   }
 } catch {}
 </script>
-<link rel="stylesheet" href="main.css?v=5">
+<link rel="stylesheet" href="main.css?v=6">
 <link rel="stylesheet" href="stories.css?v=5">
 <link rel="preload" href="media/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="modulepreload" href="lib/three.core.min.js">
 <link rel="modulepreload" href="lib/three.module.min.js">
 <link rel="modulepreload" href="logo.js">
-<script src="intro.js?v=3" defer></script>
-<script src="main.js?v=4" defer></script>
-<script type="module" src="studio.js?v=3"></script>
+<script src="intro.js?v=4" defer></script>
+<script src="main.js?v=5" defer></script>
+<script type="module" src="studio.js?v=4"></script>
 </head>
 <body>
 <div id="intro" role="region" aria-label="Заставка born4burn">
@@ -47,17 +47,11 @@ try {
 <a class="direct" href="https://t.me/born4burn" target="_blank" rel="noopener">Обсудить проект <svg class="out" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a>
 </div>
 <h1 class="wrap"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 764 112" role="img" aria-label="born4burn"><g><path fill-rule="evenodd" transform="translate(0 0)" fill="#181714" d="M0 7L28 0V37C34 30 41 26 53 26C75 26 89 43 89 69S75 112 53 112Q35 112 27 100V110H0ZM44 47C33 47 27 55 27 69S33 91 44 91 61 83 61 69 55 47 44 47Z"/></g><g><path fill-rule="evenodd" transform="translate(92 0)" fill="#181714" d="M44 26C16 26 0 43 0 69S16 112 44 112 89 95 89 69 72 26 44 26ZM44 47C33 47 27 55 27 69S33 91 44 91 61 83 61 69 55 47 44 47Z"/></g><g><path fill-rule="evenodd" transform="translate(185 0)" fill="#181714" d="M0 28H27V44C31 32 41 25 55 26L50 54C37 52 28 59 28 76V110H0Z"/></g><g><path fill-rule="evenodd" transform="translate(243 0)" fill="#181714" d="M0 28H27V39C33 31 41 26 54 26Q83 26 83 59V110H55V65Q55 49 42 49Q28 49 28 66V110H0Z"/></g><g><path fill-rule="evenodd" transform="translate(328 0)" fill="#fa4117" d="M45 1H77L35 64H55L51 88H0L4 68ZM70 39L99 32L93 64H108L104 88H89L85 110H56Z"/></g><g><path fill-rule="evenodd" transform="translate(441 0)" fill="#181714" d="M0 7L28 0V37C34 30 41 26 53 26C75 26 89 43 89 69S75 112 53 112Q35 112 27 100V110H0ZM44 47C33 47 27 55 27 69S33 91 44 91 61 83 61 69 55 47 44 47Z"/></g><g><path fill-rule="evenodd" transform="translate(534 0)" fill="#181714" d="M83 110H56V99C50 107 42 112 29 112Q0 112 0 79V28H28V73Q28 89 41 89Q55 89 55 72V28H83Z"/></g><g><path fill-rule="evenodd" transform="translate(623 0)" fill="#181714" d="M0 28H27V44C31 32 41 25 55 26L50 54C37 52 28 59 28 76V110H0Z"/></g><g><path fill-rule="evenodd" transform="translate(681 0)" fill="#181714" d="M0 28H27V39C33 31 41 26 54 26Q83 26 83 59V110H55V65Q55 49 42 49Q28 49 28 66V110H0Z"/></g></svg></h1>
-<div class="stage">
+<div class="stage" tabindex="-1">
 <a href="#ident" class="posterFallback" aria-label="Посмотреть моушн-заставку"><img src="media/ident.jpg?v=3" alt=""></a>
 <canvas aria-hidden="true"></canvas>
 <p class="gesture"><svg width="26" height="18" viewBox="0 0 26 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 9h24M7 3 1 9l6 6M19 3l6 6-6 6"/></svg><span>Листайте плёнку и нажмите на кадр</span></p>
 <div class="frameNote" hidden aria-hidden="true"><b></b><span></span></div>
-</div>
-<div class="panel wrap">
-<button class="play"><i aria-hidden="true"></i><span>Интро со звуком <small>00:02</small></span></button>
-<div class="controls" role="group" aria-label="Выберите 3D-сцену" hidden>
-<button id="ribbon" aria-pressed="true">Кинолента</button><button id="optic" aria-pressed="false">Объектив</button><button id="reel" aria-pressed="false">Катушка</button>
-<button class="freeze" aria-label="Остановить движение" title="Остановить движение"><svg viewBox="0 0 16 16"><path d="M3 2h3v12H3zm7 0h3v12h-3z"/></svg></button></div>
 </div>
 </header>
 <main data-curtain>
@@ -102,8 +96,15 @@ try {
 </div></div>
 </div>
 </section>
-<section id="price" class="wrap"><h2>Сколько стоит работа</h2>
-<p class="clarify">Выберите услугу, чтобы обсудить её в Telegram. До начала работы назову точную цену и срок.</p>
+<section id="price" class="wrap">
+<div class="studioHead">
+<div><h2>Сколько стоит работа</h2>
+<p class="clarify">Выберите услугу, чтобы обсудить её в Telegram. До начала работы назову точную цену и срок.</p></div>
+<div class="prop lens" aria-hidden="true">
+<canvas data-model="lens"></canvas>
+<img loading="lazy" src="media/lens.webp" alt="">
+</div>
+</div>
 <div class="rates">
 <a href="https://t.me/born4burn?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%21%20%D0%9C%D0%B5%D0%BD%D1%8F%20%D0%B8%D0%BD%D1%82%D0%B5%D1%80%D0%B5%D1%81%D1%83%D0%B5%D1%82%20%D1%83%D1%81%D0%BB%D1%83%D0%B3%D0%B0%20%C2%AB%D0%9C%D0%BE%D0%BD%D1%82%D0%B0%D0%B6%20%D0%B4%D0%BE%2015%20%D1%81%D0%B5%D0%BA%D1%83%D0%BD%D0%B4%C2%BB.%20%D0%A3%20%D0%BC%D0%B5%D0%BD%D1%8F%20%D0%B5%D1%81%D1%82%D1%8C%20%D1%82%D0%B0%D0%B9%D0%BC%D0%BA%D0%BE%D0%B4%D1%8B.%20%D0%9A%D0%B0%D0%BA%20%D0%BF%D0%B5%D1%80%D0%B5%D0%B4%D0%B0%D1%82%D1%8C%20%D0%B2%D0%B0%D0%BC%20%D0%B7%D0%B0%D0%BF%D0%B8%D1%81%D1%8C%3F" target="_blank" rel="noopener"><h3>Монтаж до 15 секунд</h3><p>Нарезка по вашим таймкодам, музыка и один титр. Для короткого анонса или сторис.</p><strong>от 2 500 ₽</strong><svg class="out" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a>
 <a href="https://t.me/born4burn?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%21%20%D0%9C%D0%B5%D0%BD%D1%8F%20%D0%B8%D0%BD%D1%82%D0%B5%D1%80%D0%B5%D1%81%D1%83%D0%B5%D1%82%20%D1%83%D1%81%D0%BB%D1%83%D0%B3%D0%B0%20%C2%AB%D0%A0%D0%BE%D0%BB%D0%B8%D0%BA%20%D0%B4%D0%BE%20%D0%BC%D0%B8%D0%BD%D1%83%D1%82%D1%8B%C2%BB.%20%D0%A1%D0%BA%D0%BE%D0%BB%D1%8C%D0%BA%D0%BE%20%D0%B1%D1%83%D0%B4%D0%B5%D1%82%20%D1%81%D1%82%D0%BE%D0%B8%D1%82%D1%8C%20%D0%BC%D0%BE%D0%BD%D1%82%D0%B0%D0%B6%20%D0%B8%D0%B7%20%D0%BC%D0%BE%D0%B5%D0%B3%D0%BE%20%D0%BC%D0%B0%D1%82%D0%B5%D1%80%D0%B8%D0%B0%D0%BB%D0%B0%3F" target="_blank" rel="noopener"><h3>Ролик до минуты</h3><p>Сценарий, монтаж, звук и субтитры. До пяти минут исходной записи.</p><strong>от 5 000 ₽</strong><svg class="out" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a>
@@ -115,8 +116,15 @@ try {
 <a href="https://t.me/born4burn?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%21%20%D0%9C%D0%B5%D0%BD%D1%8F%20%D0%B8%D0%BD%D1%82%D0%B5%D1%80%D0%B5%D1%81%D1%83%D0%B5%D1%82%20%D1%83%D1%81%D0%BB%D1%83%D0%B3%D0%B0%20%C2%AB%D0%A2%D0%B5%D0%BA%D1%81%D1%82%20%D0%B8%D0%BB%D0%B8%20%D1%81%D1%86%D0%B5%D0%BD%D0%B0%D1%80%D0%B8%D0%B9%C2%BB.%20%D0%9A%D0%B0%D0%BA%D0%B8%D0%B5%20%D0%B2%D0%B2%D0%BE%D0%B4%D0%BD%D1%8B%D0%B5%20%D0%B2%D0%B0%D0%BC%20%D0%BF%D1%80%D0%B8%D0%B3%D0%BE%D0%B4%D1%8F%D1%82%D1%81%D1%8F%3F" target="_blank" rel="noopener"><h3>Текст или сценарий</h3><p>Пост для канала или короткий сценарий с репликами и планами съёмки.</p><strong>от 1 500 ₽</strong><svg class="out" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a>
 </div>
 </section>
-<section id="process" class="wrap"><h2>Как работаю</h2>
-<div class="filter methods" role="group" aria-label="Как проходит работа"><button aria-pressed="true" data-method="video" aria-controls="steps-video">Монтаж</button><button aria-pressed="false" data-method="motion" aria-controls="steps-motion">Анимация</button><button aria-pressed="false" data-method="deck" aria-controls="steps-deck">Презентации</button><button aria-pressed="false" data-method="shop" aria-controls="steps-shop">Карточки</button><button aria-pressed="false" data-method="story" aria-controls="steps-story">Тексты</button></div>
+<section id="process" class="wrap">
+<div class="studioHead">
+<div><h2>Как работаю</h2>
+<div class="filter methods" role="group" aria-label="Как проходит работа"><button aria-pressed="true" data-method="video" aria-controls="steps-video">Монтаж</button><button aria-pressed="false" data-method="motion" aria-controls="steps-motion">Анимация</button><button aria-pressed="false" data-method="deck" aria-controls="steps-deck">Презентации</button><button aria-pressed="false" data-method="shop" aria-controls="steps-shop">Карточки</button><button aria-pressed="false" data-method="story" aria-controls="steps-story">Тексты</button></div></div>
+<div class="prop spool" aria-hidden="true">
+<canvas data-model="spool"></canvas>
+<img loading="lazy" src="media/spool.webp" alt="">
+</div>
+</div>
 <div id="steps-video" class="method"><div class="problem"><h3>«Как уложиться в минуту? Мне каждый кадр дорог»</h3><p>Я спрошу, ради какой секунды вы сами пересматриваете запись. Иногда вся история держится на том, как кто-то за камерой вдруг начинает смеяться.</p><a href="#fish">Смотреть пример <svg class="out" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a></div><ol class="steps"><li><h3>Выбираем главное</h3><p>Пришлите видео и скажите, кому хотите его показать. Если есть момент, который точно нужно оставить, отметьте его или просто опишите словами.</p></li><li><h3>Смотрим первую склейку</h3><p>Соберу короткий черновик из ключевых сцен. Чтобы объяснить, что хочется изменить, хватит пары слов. Например, «давайте ещё секунду на эту улыбку».</p></li><li><h3>Собираем ролик</h3><p>Подгоню музыку под движение в кадре и проверю, хорошо ли слышны важные реплики. Передам видео в формате для вашей площадки.</p></li></ol></div>
 <div id="steps-motion" class="method" hidden><div class="problem"><h3>«Можно оживить логотип и обойтись без фейерверков?»</h3><p>Поищу движение в самом знаке. Например, в заставке born4burn косой разрез в четвёрке подсказал мне, как разобрать её на пластины и снова собрать.</p><a href="#ident">Смотреть пример <svg class="out" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a></div><ol class="steps"><li><h3>Знакомимся со знаком</h3><p>Пришлите логотип или графику и покажите, где они появятся. Для заставки на сайте и короткой перебивки внутри ролика я подберу разный темп.</p></li><li><h3>Пробуем движение</h3><p>Покажу черновую анимацию без бликов и текстур. Уже здесь видно, успеваете ли вы прочесть название и хочется ли вам чуть дольше подержать знак в кадре.</p></li><li><h3>Доводим до финала</h3><p>Настрою цвет, свет и момент остановки. Вы получите готовую заставку или сцену с графикой под размер вашего экрана.</p></li></ol></div>
 <div id="steps-deck" class="method" hidden><div class="problem"><h3>«Пока я объясняю, всё понятно. А если переслать?»</h3><p>Я прочту материалы глазами человека, который пропустил встречу. Отмечу места, где без вашего рассказа теряется связь между цифрами и выводом.</p><a href="#lot">Смотреть пример <svg class="out" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a></div><ol class="steps"><li><h3>Начинаем с читателя</h3><p>Пришлите текст, таблицы или старые слайды. Расскажите, кому уйдёт презентация и какое решение вы ждёте от этого человека.</p></li><li><h3>Разбираем сложный слайд</h3><p>Возьму самый запутанный фрагмент и покажу его в цветах вашего бренда. Например, сведу две таблицы в одну и выделю строки, где расходятся цифры. Вы сможете проверить, видна ли разница с первого взгляда.</p></li><li><h3>Связываем слайды</h3><p>Выстрою материал по порядку и вынесу главную мысль каждого слайда в заголовок. Передам презентацию с шаблоном, чтобы вы могли добавлять новые слайды в том же стиле.</p></li></ol></div>

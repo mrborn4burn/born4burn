@@ -9,7 +9,7 @@
   const groups=[...logo.children]
   logo.setAttribute('aria-hidden','true')
   intro.querySelector('.bridge').append(logo)
-  const players=document.querySelectorAll('.brand,.play,.fullIdent')
+  const players=document.querySelectorAll('.brand,.fullIdent')
   const track=new Audio()
   track.preload='none'
   track.src='media/signature.mp3'
@@ -90,7 +90,7 @@
     if(trigger)skip.focus({preventScroll:true})
     shutter.style.transform='skew(-12deg)'
     bridge.style.opacity=canvas.style.opacity=0
-    if(trigger?.matches('.play,.fullIdent')){
+    if(trigger?.matches('.fullIdent')){
       track.currentTime=0
       track.play().catch(()=>{})
     }
@@ -105,7 +105,11 @@
   }
   for(const btn of players)btn.onclick=()=>play(btn)
   intro.onclick=done
-  for(const event of ['hashchange','pagehide','popstate','resize'])window.addEventListener(event,done)
+  for(const event of ['hashchange','pagehide','popstate'])window.addEventListener(event,done)
+  // Mobile Chrome may report the initial viewport before the renderer is ready.
+  window.addEventListener('resize',()=>{
+    if(job?.w&&(intro.clientWidth!==job.w||intro.clientHeight!==job.h))done()
+  })
   document.addEventListener('keydown',e=>{
     if(!job)return
     if(['Escape','ArrowDown','PageDown',' '].includes(e.key)){e.preventDefault();done()}

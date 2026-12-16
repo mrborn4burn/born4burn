@@ -101,7 +101,7 @@ for(const d of dialogs) {
   at(d,'[data-step]').forEach((b,i)=>b.onclick=e=>turn(d,i,e.detail>0))
   d.querySelector('.prev').onclick=e=>step(-1,e.detail>0)
   d.querySelector('.next').onclick=e=>step(1,e.detail>0)
-  for(const b of at(d,'.cue')){
+  for(const b of at(d,'.cue[data-time]')){
     b.onclick=()=>{
       turn(d,0,false)
       const v=d.querySelector('video')
@@ -143,7 +143,7 @@ document.addEventListener('click',e=>{
   const a=e.target.closest('a[href^="#"]')
   if(!a||!dialogs.some(d=>'#'+d.id===a.hash)||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return
   e.preventDefault()
-  opener=e.isTrusted?a:one('#ribbon')
+  opener=e.isTrusted?a:one('.stage')
   const preview=Number(a.querySelector('.media')?.dataset.proof)
   const chapter=preview&&e.detail>0?'/'+(preview+1):''
   history.pushState({portfolio:a.hash.slice(1)},'',a.hash+chapter)
