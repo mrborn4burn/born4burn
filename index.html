@@ -26,14 +26,14 @@ try {
   }
 } catch {}
 </script>
-<link rel="stylesheet" href="main.css?v=4">
-<link rel="stylesheet" href="stories.css?v=4">
+<link rel="stylesheet" href="main.css?v=5">
+<link rel="stylesheet" href="stories.css?v=5">
 <link rel="preload" href="media/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="modulepreload" href="lib/three.core.min.js">
 <link rel="modulepreload" href="lib/three.module.min.js">
 <link rel="modulepreload" href="logo.js">
 <script src="intro.js?v=3" defer></script>
-<script src="main.js?v=3" defer></script>
+<script src="main.js?v=4" defer></script>
 <script type="module" src="studio.js?v=3"></script>
 </head>
 <body>
@@ -71,6 +71,10 @@ try {
 <a class="item short" data-type="films" href="#fish"><div class="media"><img src="media/fish.jpg" alt="Девушка снимает под водой"><i class="mini" aria-hidden="true">00:40</i></div><h3>Две камеры</h3><p>Кто снимает того, кто снимает рыбок?</p></a>
 <a class="item tall" data-type="films" href="#snow"><div class="media"><img src="media/snow.jpg" alt="Первый спуск на сноуборде"><i class="mini" aria-hidden="true">00:40</i></div><h3>Мы учим ёлочку</h3><p>Первый спуск со счётом на экране</p></a>
 <a class="item shift" data-type="films" href="#shift"><div class="media"><img loading="lazy" src="media/shift.jpg" alt="Две объёмные ленты на афише танцевального дуэта"></div><h3>Сдвиг</h3><p>Афиша в движении · 8 секунд</p></a>
+<a class="item series" data-type="films" href="#series">
+<div class="media"><img src="media/series.jpg" width="1200" height="533" loading="lazy" alt="Обложки выпусков «Ритм», «Свет», «Счёт» и «Звук»"></div>
+<div class="seriesText"><h3>За шесть секунд</h3><p>Четыре Shorts в одном стиле · 00:24</p></div>
+</a>
 </div>
 <a class="item lot" data-type="edu" href="#lot"><div class="media"><img loading="lazy" src="media/lesson-1.jpg" alt="Обложка практикума по торгам"></div><h3>Что входит в лот № 17?</h3><p>Задача с подвохом для участников торгов</p></a>
 <a class="item wave" data-type="shop" href="#wave"><div class="media"><img loading="lazy" src="media/wave-1.jpg" alt="Карточка беспроводных наушников Волна"></div><h3>Волна М01</h3><p>Три карточки для одной пары наушников</p></a>
@@ -160,7 +164,7 @@ try {
 <div class="beat" hidden><h3>«Загораем?»</h3><p>За каждое падение снегу достаётся очко, как на спортивном табло. Во время передышки звучит «Загораем?». Рисую над маской маленькое солнце.</p></div>
 <div class="beat" hidden><h3>«Сама поехала!»</h3><p>Счётчик дошёл до тринадцати, и я убрал его из кадра. На этот раз девушка проезжает мимо, а камера бросается вдогонку.</p></div>
 </div>
-<div class="paging"><button class="prev" aria-label="Предыдущий слайд">←</button><span>01 / 03</span><button class="next" aria-label="Следующий слайд">→</button></div>
+<div class="paging"><button class="prev" aria-label="Предыдущий слайд">←</button><span>01 / 03</span><button class="next" aria-label="Следующий слайд">→</button><a class="pdf" href="#series">Серия Shorts →</a></div>
 <div class="offer"><p>Монтаж от 5 000 ₽</p><a href="https://t.me/born4burn?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%21%20%D0%9C%D0%BD%D0%B5%20%D0%BF%D0%BE%D0%BD%D1%80%D0%B0%D0%B2%D0%B8%D0%BB%D0%B0%D1%81%D1%8C%20%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%B0%20%C2%AB%D0%9C%D1%8B%20%D1%83%D1%87%D0%B8%D0%BC%20%D1%91%D0%BB%D0%BE%D1%87%D0%BA%D1%83%C2%BB.%20%D0%A5%D0%BE%D1%87%D1%83%20%D1%81%D0%BC%D0%BE%D0%BD%D1%82%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D1%82%D1%8C%20%D0%B2%D0%B5%D1%80%D1%82%D0%B8%D0%BA%D0%B0%D0%BB%D1%8C%D0%BD%D1%8B%D0%B9%20%D1%80%D0%BE%D0%BB%D0%B8%D0%BA.%20%D0%9A%D0%B0%D0%BA%20%D1%83%D0%B4%D0%BE%D0%B1%D0%BD%D0%B5%D0%B5%20%D0%BF%D0%B5%D1%80%D0%B5%D0%B4%D0%B0%D1%82%D1%8C%20%D0%B2%D0%B8%D0%B4%D0%B5%D0%BE%20%D0%B4%D0%BB%D1%8F%20%D0%BE%D1%86%D0%B5%D0%BD%D0%BA%D0%B8%3F" target="_blank" rel="noopener" aria-label="Обсудить проект в Telegram">Обсудить<span> в Telegram</span> <svg class="out" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a></div></div></div>
 </dialog>
 <dialog id="shift" aria-labelledby="shiftTitle">
@@ -180,8 +184,35 @@ try {
 <div class="beat" hidden><h3>Складки крупным планом</h3><p>Вдохновился тем, как свет цепляется за плиссировку сценического костюма. В 3D задал каждой складке свой наклон. Когда лента изгибается, блик пробегает по ней от края до края.</p></div>
 <div class="beat" hidden><h3>Последний такт ведёт в первый</h3><p>Для восьмисекундной петли написал музыку в темпе 120 ударов в минуту. На сильную долю ленты меняются местами. К началу следующего круга зритель успевает прочитать дату и время.</p></div>
 </div>
-<div class="paging"><button class="prev" aria-label="Предыдущий слайд">←</button><span>01 / 03</span><button class="next" aria-label="Следующий слайд">→</button></div>
+<div class="paging"><button class="prev" aria-label="Предыдущий слайд">←</button><span>01 / 03</span><button class="next" aria-label="Следующий слайд">→</button><a class="pdf" aria-label="Портфолио по дизайну, PDF, 2,2 МБ" href="media/design.pdf" download="born4burn-design.pdf" target="_blank" rel="noopener">Дизайн в PDF <svg class="out" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a></div>
 <div class="offer"><p>Моушн-афиша от 5 000 ₽</p><a href="https://t.me/born4burn?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%21%20%D0%9F%D0%BE%D0%BD%D1%80%D0%B0%D0%B2%D0%B8%D0%BB%D0%B0%D1%81%D1%8C%20%D0%B0%D1%84%D0%B8%D1%88%D0%B0%20%C2%AB%D0%A1%D0%B4%D0%B2%D0%B8%D0%B3%C2%BB.%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%BE%D0%B1%D1%81%D1%83%D0%B4%D0%B8%D1%82%D1%8C%20%D0%B0%D0%BD%D0%B8%D0%BC%D0%B0%D1%86%D0%B8%D1%8E%20%D0%B4%D0%BB%D1%8F%20%D1%81%D0%B2%D0%BE%D0%B5%D0%B3%D0%BE%20%D1%81%D0%BE%D0%B1%D1%8B%D1%82%D0%B8%D1%8F." target="_blank" rel="noopener" aria-label="Обсудить проект в Telegram">Обсудить<span> в Telegram</span> <svg class="out" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a></div></div></div>
+</dialog>
+<dialog id="series" aria-labelledby="seriesTitle">
+<div class="caseTop"><h2 id="seriesTitle">За шесть секунд</h2>
+<button class="copy" aria-label="Скопировать ссылку на работу"><svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="1.8" fill="none" aria-hidden="true"><path d="m14 10-4 4M8 11l-3 3a4 4 0 1 0 5 6l4-4M16 13l3-3a4 4 0 1 0-5-6l-4 4"/></svg><span>Ссылка</span></button>
+<button class="close" aria-label="Закрыть"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 4L20 20M4 20L20 4"/></svg></button></div>
+<div class="caseGrid"><div class="screen">
+<video class="visual" aria-label="Четыре коротких выпуска о ритме, свете, процентах и звуке" playsinline controls preload="none" poster="media/series-pulse.jpg" data-src="media/series.mp4"></video>
+<div class="visual coverGrid" hidden role="group" aria-label="Выберите выпуск по обложке">
+<button class="cue" data-time="0" aria-label="Смотреть «Ритм» с 00:00"><img src="media/series-pulse.jpg" alt="" width="540" height="960" loading="lazy"></button>
+<button class="cue" data-time="6" aria-label="Смотреть «Свет» с 00:06"><img src="media/series-light.jpg" alt="" width="540" height="960" loading="lazy"></button>
+<button class="cue" data-time="12" aria-label="Смотреть «Счёт» с 00:12"><img src="media/series-math.jpg" alt="" width="540" height="960" loading="lazy"></button>
+<button class="cue" data-time="18" aria-label="Смотреть «Звук» с 00:18"><img src="media/series-audio.jpg" alt="" width="540" height="960" loading="lazy"></button>
+</div>
+<div class="visual" hidden><img loading="lazy" src="media/series-sound.jpg" alt="Обратный отсчёт на ледовой арене"><button class="cue" data-time="18">Смотреть с 00:18</button></div>
+</div>
+<div class="story"><p class="kind">Четыре Shorts · Авторская серия</p>
+<div class="chapters" role="group" aria-label="Главы проекта">
+<button data-step="0" aria-pressed="true">Серия</button><button data-step="1" aria-pressed="false">Обложки</button><button data-step="2" aria-pressed="false">Звук</button></div>
+<div class="pages" aria-live="polite" aria-atomic="true">
+<div class="beat"><h3>Как поставить дуэт без танцоров?</h3><p>Первый танец я собрал из двух лент. Во втором выпуске показал, как свет меняет оттенок помады. У каждого сюжета свой цвет и шесть секунд на ответ.</p></div>
+<div class="beat" hidden><h3>У каждой темы свой знак</h3><p>На обложке «Счёта» сто точек. В ролике они исчезают вместе с плитками. В «Звуке» полоски движутся в такт музыке. Нажмите на обложку, чтобы посмотреть выпуск.</p></div>
+<div class="beat" hidden><h3>Вдох перед финалом</h3><p>После трёх ударов я на полсекунды убрал музыку. Остался короткий вдох. Включите звук и послушайте, как после этой паузы раскрывается вся арена.</p></div>
+</div>
+<div class="paging"><button class="prev" aria-label="Предыдущий слайд">←</button><span>01 / 03</span><button class="next" aria-label="Следующий слайд">→</button><a class="pdf" aria-label="Портфолио по дизайну, PDF, 2,2 МБ" href="media/design.pdf" download="born4burn-design.pdf" target="_blank" rel="noopener">Дизайн в PDF <svg class="out" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a></div>
+<div class="offer"><p>4 Shorts от 9 000 ₽</p><a href="https://t.me/born4burn?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%21%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%BE%D0%B1%D1%81%D1%83%D0%B4%D0%B8%D1%82%D1%8C%20%D1%81%D0%B5%D1%80%D0%B8%D1%8E%20Shorts.%20%D0%9A%D0%B0%D0%BA%D0%B8%D0%B5%20%D0%BC%D0%B0%D1%82%D0%B5%D1%80%D0%B8%D0%B0%D0%BB%D1%8B%20%D0%BD%D1%83%D0%B6%D0%BD%D1%8B%20%D0%B4%D0%BB%D1%8F%20%D0%BE%D1%86%D0%B5%D0%BD%D0%BA%D0%B8%3F" target="_blank" rel="noopener" aria-label="Обсудить проект в Telegram">Обсудить серию <svg class="out" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a></div>
+<p class="credits">За эту цену смонтирую четыре ролика до 30 секунд каждый по вашим таймкодам и добавлю титры. Обложки и 3D оцениваю отдельно.</p>
+</div></div>
 </dialog>
 <dialog id="fish" aria-labelledby="fishTitle">
 <div class="caseTop"><h2 id="fishTitle">Две камеры</h2>
@@ -308,7 +339,7 @@ try {
 <div class="beat" hidden><h3>След от лопатки</h3><p>Как показать густоту крема на экране? Я взял крупный план одного мазка и направил свет сбоку, чтобы по тонкой тени под завитком было видно, как он держит форму.</p></div>
 <div class="beat" hidden><h3>Из ванной в сумку</h3><p>Для последней карточки я подобрал косметичку в цвет надписи на тюбике. Знакомая застёжка рядом с колпачком помогает представить, сколько места займут эти 50 мл.</p></div>
 </div>
-<div class="paging"><button class="prev" aria-label="Предыдущий слайд">←</button><span>01 / 03</span><button class="next" aria-label="Следующий слайд">→</button></div>
+<div class="paging"><button class="prev" aria-label="Предыдущий слайд">←</button><span>01 / 03</span><button class="next" aria-label="Следующий слайд">→</button><a class="pdf" aria-label="Портфолио по дизайну, PDF, 2,2 МБ" href="media/design.pdf" download="born4burn-design.pdf" target="_blank" rel="noopener">Дизайн в PDF <svg class="out" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a></div>
 <div class="offer"><p>Один макет от 1 500 ₽</p><a href="https://t.me/born4burn?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%21%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%BE%D0%B1%D1%81%D1%83%D0%B4%D0%B8%D1%82%D1%8C%20%D0%BA%D0%B0%D1%80%D1%82%D0%BE%D1%87%D0%BA%D0%B8%20%D0%B4%D0%BB%D1%8F%20%D0%BC%D0%BE%D0%B5%D0%B3%D0%BE%20%D1%82%D0%BE%D0%B2%D0%B0%D1%80%D0%B0.%20%D0%9C%D0%BD%D0%B5%20%D0%BF%D0%BE%D0%BD%D1%80%D0%B0%D0%B2%D0%B8%D0%BB%D0%B0%D1%81%D1%8C%20%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%B0%20%C2%AB%D0%A2%D0%B0%D1%8F%D0%BD%D0%B8%D0%B5%C2%BB.%20%D0%A7%D1%82%D0%BE%20%D0%BF%D0%BE%D0%BD%D0%B0%D0%B4%D0%BE%D0%B1%D0%B8%D1%82%D1%81%D1%8F%20%D0%B4%D0%BB%D1%8F%20%D0%BE%D1%86%D0%B5%D0%BD%D0%BA%D0%B8%3F" target="_blank" rel="noopener" aria-label="Обсудить проект в Telegram">Обсудить<span> в Telegram</span> <svg class="out" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a></div></div></div>
 </dialog>
 <dialog id="clay" class="vertical blogCase" aria-labelledby="clayTitle">

@@ -82,11 +82,11 @@ function turn(d,index,animate=true) {
   const sign=(n+visuals.length-prev)%visuals.length===1?1:-1
   appear(articles[n],[{opacity:0,transform:'translateX('+sign*16+'px)'},{opacity:1,transform:'none'}],255)
   if(coverModule&&visuals[n].tagName==='IMG')coverModule.changeCover(visuals[prev],visuals[n])
-  else appear(visuals[n],[{opacity:.35,transform:'scale(1.035)'},{opacity:1,transform:'none'}],340)
+  else appear(visuals[n],[{opacity:.35,transform:'scale(1.035)'},{opacity:1,transform:'none'}],270)
 }
 
 for(const d of dialogs) {
-  const step=delta=>turn(d,Number(d.dataset.page)+delta)
+  const step=(delta,animate)=>turn(d,Number(d.dataset.page)+delta,animate)
   d.querySelector('.close').onclick=()=>dismiss(d)
   d.querySelector('.copy').onclick=async e=>{
     const b=e.currentTarget
@@ -98,9 +98,9 @@ for(const d of dialogs) {
       setTimeout(()=>{s.textContent='Ссылка';b.classList.remove('ok')},1600)
     }catch{window.prompt('Ссылка на работу',location.href)}
   }
-  at(d,'[data-step]').forEach((b,i)=>b.onclick=()=>turn(d,i))
-  d.querySelector('.prev').onclick=()=>step(-1)
-  d.querySelector('.next').onclick=()=>step(1)
+  at(d,'[data-step]').forEach((b,i)=>b.onclick=e=>turn(d,i,e.detail>0))
+  d.querySelector('.prev').onclick=e=>step(-1,e.detail>0)
+  d.querySelector('.next').onclick=e=>step(1,e.detail>0)
   for(const b of at(d,'.cue')){
     b.onclick=()=>{
       turn(d,0,false)
@@ -113,7 +113,7 @@ for(const d of dialogs) {
   d.addEventListener('keydown',e=>{
     if(e.target.tagName==='VIDEO'||e.altKey||e.ctrlKey||e.metaKey||!['ArrowLeft','ArrowRight'].includes(e.key))return
     e.preventDefault()
-    step(e.key==='ArrowLeft'?-1:1)
+    step(e.key==='ArrowLeft'?-1:1,false)
     if(e.target.hasAttribute('data-step'))d.querySelector('[data-step][aria-pressed=true]').focus({preventScroll:true})
   })
   let from

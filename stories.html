@@ -50,6 +50,9 @@ nav{display:none}
  @keyframes enter{from{opacity:0;transform:translateY(12px) rotate(.4deg)}}
  @media(min-width:761px) and (min-aspect-ratio:6/5){.panel{animation:enter .46s cubic-bezier(.2,.72,.17,1) backwards}.panel:nth-child(2){animation-delay:90ms}.panel:nth-child(3){animation-delay:180ms}}
 }
+@media(max-width:530px){footer{gap:8px;flex-wrap:wrap}footer p span{display:none}}
+@media(max-width:365px){footer p{width:100%;text-align:center}footer{row-gap:0}}
+@media(max-width:350px){footer{font-size:13px;gap:4px}}
 </style>
 </head>
 <body>
@@ -61,7 +64,7 @@ nav{display:none}
 <img class="panel" src="media/vera-3.jpg" width="1080" height="1920" alt="А первую я оставила себе. Каждое утро ем из неё кашу. А у вас есть любимая посуда? Пришлите фото в ответ на сторис.">
 </div>
 <nav aria-label="Листать сторис"><button aria-label="Назад">←</button><output aria-live="polite">01 / 03</output><button aria-label="Вперёд">→</button></nav>
-<footer><p>Сторис для блога · Концепт</p><a href="https://t.me/born4burn?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%21%20%D0%92%D0%B8%D0%B4%D0%B5%D0%BB%20%D1%81%D0%B5%D1%80%D0%B8%D1%8E%20%C2%AB%D0%9C%D0%BE%D1%8F%20%D0%BF%D0%B5%D1%80%D0%B2%D0%B0%D1%8F%20%D0%BF%D0%B8%D0%B0%D0%BB%D0%B0%C2%BB.%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%BE%D0%B1%D1%81%D1%83%D0%B4%D0%B8%D1%82%D1%8C%20%D1%82%D1%80%D0%B8%20%D1%81%D1%82%D0%BE%D1%80%D0%B8%D1%81%20%D0%B4%D0%BB%D1%8F%20%D1%81%D0%B2%D0%BE%D0%B5%D0%B3%D0%BE%20%D0%B1%D0%BB%D0%BE%D0%B3%D0%B0.%20%D0%9A%D0%B0%D0%BA%D0%B8%D0%B5%20%D0%BC%D0%B0%D1%82%D0%B5%D1%80%D0%B8%D0%B0%D0%BB%D1%8B%20%D0%BF%D1%80%D0%B8%D0%B3%D0%BE%D0%B4%D1%8F%D1%82%D1%81%D1%8F%3F" rel="noopener" target="_blank">Обсудить серию ↗</a></footer>
+<footer><p><span>Сторис · </span>Концепт</p><a class="more" href="media/design.pdf" download="born4burn-design.pdf" target="_blank" rel="noopener" aria-label="Портфолио по дизайну, PDF, 2,2 МБ">Дизайн в PDF ↗</a><a href="https://t.me/born4burn?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%21%20%D0%92%D0%B8%D0%B4%D0%B5%D0%BB%20%D1%81%D0%B5%D1%80%D0%B8%D1%8E%20%C2%AB%D0%9C%D0%BE%D1%8F%20%D0%BF%D0%B5%D1%80%D0%B2%D0%B0%D1%8F%20%D0%BF%D0%B8%D0%B0%D0%BB%D0%B0%C2%BB.%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%BE%D0%B1%D1%81%D1%83%D0%B4%D0%B8%D1%82%D1%8C%20%D1%82%D1%80%D0%B8%20%D1%81%D1%82%D0%BE%D1%80%D0%B8%D1%81%20%D0%B4%D0%BB%D1%8F%20%D1%81%D0%B2%D0%BE%D0%B5%D0%B3%D0%BE%20%D0%B1%D0%BB%D0%BE%D0%B3%D0%B0.%20%D0%9A%D0%B0%D0%BA%D0%B8%D0%B5%20%D0%BC%D0%B0%D1%82%D0%B5%D1%80%D0%B8%D0%B0%D0%BB%D1%8B%20%D0%BF%D1%80%D0%B8%D0%B3%D0%BE%D0%B4%D1%8F%D1%82%D1%81%D1%8F%3F" rel="noopener" target="_blank">Обсудить серию ↗</a></footer>
 </main>
 <script>
 const strip=document.querySelector('.gallery')
