@@ -83,7 +83,6 @@
       dialog.querySelector('video').pause()
       dialog.querySelectorAll('.caseTop,.caseGrid').forEach(el=>el.inert=true)
     }else if(trigger)window.scrollTo({top:0,behavior:'instant'})
-    try {sessionStorage.setItem('b4b-intro','1')}catch{}
     timer=setTimeout(done,3650)
     root.classList.add('opening')
     document.querySelectorAll('[data-curtain]').forEach(n=>n.inert=true)
@@ -108,7 +107,9 @@
   for(const event of ['hashchange','pagehide','popstate'])window.addEventListener(event,done)
   // Mobile Chrome may report the initial viewport before the renderer is ready.
   window.addEventListener('resize',()=>{
-    if(job?.w&&(intro.clientWidth!==job.w||intro.clientHeight!==job.h))done()
+    if(!job?.w || (intro.clientWidth===job.w&&intro.clientHeight===job.h))return
+    Object.assign(job,{w:intro.clientWidth,h:intro.clientHeight,dest:mark.getBoundingClientRect()})
+    try{engine?.resize()}catch{engine=null}
   })
   document.addEventListener('keydown',e=>{
     if(!job)return
